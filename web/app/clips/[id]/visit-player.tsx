@@ -16,6 +16,7 @@ type PlayerClip = {
 export function VisitPlayer({ clips, start }: { clips: PlayerClip[]; start: number }) {
   const [index, setIndex] = useState(start);
   const [playing, setPlaying] = useState(false);
+  const [showControls, setShowControls] = useState(true);
   const video = useRef<HTMLVideoElement>(null);
   const clip = clips[index];
   const next = clips[index + 1];
@@ -29,6 +30,7 @@ export function VisitPlayer({ clips, start }: { clips: PlayerClip[]; start: numb
   function onEnded() {
     // After the last clip, go back to the first one and wait there.
     setPlaying(Boolean(next));
+    setShowControls(!next);
     setIndex(next ? index + 1 : 0);
   }
 
@@ -47,9 +49,27 @@ export function VisitPlayer({ clips, start }: { clips: PlayerClip[]; start: numb
         src={clip.videoUrl}
         poster={playing ? undefined : clip.thumbUrl}
         autoPlay={playing}
-        onPlay={() => setPlaying(true)}
+        onPlay={() => {
+          setPlaying(true);
+          setShowControls(false);
+        }}
+        onPause={(event) => {
+          // Browsers also report a pause at the end of each clip.
+          if (!event.currentTarget.ended) setShowControls(true);
+        }}
         onEnded={onEnded}
-        controls
+        // The clips are short, so the browser's controls would cover most of them.
+        // While they are hidden, a click or the space bar pauses.
+        controls={showControls}
+        onClick={() => {
+          if (!showControls) video.current?.pause();
+        }}
+        onKeyDown={(event) => {
+          if (showControls || event.key !== " ") return;
+          event.preventDefault();
+          video.current?.pause();
+        }}
+        tabIndex={0}
         muted
         playsInline
         preload="auto"
