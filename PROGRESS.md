@@ -11,16 +11,16 @@ Last updated: 22 December 2026.
 | 0. Blink spike | Works on GitHub Actions. Open: confirm at least a day later (after 23 December 2026, 14:30) that runs still work without a new 2FA code. The scheduled ingest runs prove this too. |
 | 1. Setup | Done |
 | 2. Ingest and bird detection | Done, runs every 2 hours |
-| 3. Species | Built and run on the 17 stored clips. Open: the owner checks the result, and a first run on GitHub Actions |
-| 4. Web app | **Next**. Only a Dutch placeholder page, not deployed |
+| 3. Species | Done, runs on GitHub Actions. Open: the owner checks the species, and no new bird has come in on Actions yet |
+| 4. Web app | Built: clips, species and status pages. See the README for the deployment |
 | 5. Hardening | Not started, so `daily.yml` and `health.py` don't exist yet |
 
 ## Next steps
 
 1. Close phase 0: check that ingest runs from 23 December or later succeeded (`gh run list --workflow ingest.yml`). Then remove `spike.yml` and `spike.py`, and their section in the README.
-2. Close phase 3: run ingest on GitHub Actions with the new code, then `reprocess.py` for clips stored by older code.
+2. Check that the first new bird on GitHub Actions gets a species.
 3. The owner fills in the `species` column in `worker/testdata/labels.csv`, with Dutch names such as `roodborst` and `koolmees`. Then `evaluate.py` can report species accuracy.
-4. Phase 4, see the plan.
+4. Phase 5, see the plan.
 
 To do by the owner: create a $1 budget alert at Cloudflare (see the README).
 

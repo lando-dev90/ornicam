@@ -1,8 +1,97 @@
-export default function Home() {
+import Image from "next/image";
+import Link from "next/link";
+import { getCameras, getClips, getSpecies, UNKNOWN } from "@/lib/data";
+import { formatDateTime } from "@/lib/format";
+import { SpeciesNames } from "./species-names";
+
+export default async function Home({ searchParams }: PageProps<"/">) {
+  const params = await searchParams;
+  const text = (name: string) => {
+    const value = params[name];
+    return typeof value === "string" ? value : "";
+  };
+  const active = { species: text("species"), camera: text("camera"), date: text("date") };
+  const page = /^[1-9]\d{0,5}$/.test(text("page")) ? Number(text("page")) : 1;
+  const [{ clips, total, pages }, species, cameras] = await Promise.all([
+    getClips({ ...active, page }),
+    getSpecies(),
+    getCameras(),
+  ]);
+  const isFiltered = Object.values(active).some(Boolean);
+  const pageHref = (target: number) => {
+    const query = Object.entries(active).filter(([, value]) => value);
+    return `/?${new URLSearchParams([...query, ["page", String(target)]])}`;
+  };
+
   return (
-    <main>
-      <h1>Ornicam</h1>
-      <p>Hier verschijnen binnenkort de vogels aan het voederhuisje.</p>
-    </main>
+    <>
+      <h1>Clips</h1>
+      <form className="filters" key={JSON.stringify(active)}>
+        <label>
+          Soort
+          <select name="species" defaultValue={active.species}>
+            <option value="">Alle soorten</option>
+            {species.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.name}
+              </option>
+            ))}
+            <option value={UNKNOWN}>Onbekend</option>
+          </select>
+        </label>
+        <label>
+          Camera
+          <select name="camera" defaultValue={active.camera}>
+            <option value="">Alle camera&apos;s</option>
+            {cameras.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Datum
+          <input type="date" name="date" defaultValue={active.date} />
+        </label>
+        <button>Filteren</button>
+        {isFiltered && <Link href="/">Filters wissen</Link>}
+      </form>
+
+      {clips.length === 0 ? (
+        <p>
+          Geen clips gevonden. {page > 1 && <Link href={pageHref(1)}>Naar de eerste pagina</Link>}
+        </p>
+      ) : (
+        <>
+          <p>{total === 1 ? "1 clip" : `${total} clips`}</p>
+          <ul className="clips">
+            {clips.map((clip) => (
+              <li key={clip.id}>
+                <Link href={`/clips/${clip.id}`}>
+                  <Image src={clip.thumbUrl} alt="" width={960} height={540} unoptimized />
+                  <strong>
+                    <SpeciesNames species={clip.species} />
+                  </strong>
+                  <small>
+                    {formatDateTime(clip.recordedAt)} · {clip.camera}
+                  </small>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+
+      {clips.length > 0 && pages > 1 && (
+        <nav className="pages" aria-label="Pagina's">
+          {page > 1 && <Link href={pageHref(page - 1)}>Nieuwer</Link>}
+          <span>
+            Pagina {page} van {pages}
+          </span>
+          {page < pages && <Link href={pageHref(page + 1)}>Ouder</Link>}
+        </nav>
+      )}
+    </>
   );
 }

@@ -40,10 +40,12 @@ Add these as repository secrets:
 | `R2_BUCKET` | `ornicam` (phase 2) |
 | `R2_PUBLIC_BASE_URL` | the `r2.dev` URL (phase 2) |
 
-### Vercel (needed from phase 4)
+### Vercel
 
 1. Import this repo and set the root directory to `web`.
 2. Add `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` and `R2_PUBLIC_BASE_URL` as environment variables. Never add the secret key.
+
+Every push to `main` deploys the web app. `web/vercel.json` runs it in Frankfurt, close to the database.
 
 ## Blink login
 
