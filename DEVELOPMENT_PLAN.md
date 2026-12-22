@@ -440,11 +440,34 @@ Not part of the phases above. No fixed order.
 - **Clustering:** group similar or returning birds using the embeddings.
 - **Corrections:** let users fix the species, which also builds a labelled dataset.
 - **Local storage:** `LocalStorageClipSource` for a Sync Module 2 with USB stick, to work without a subscription.
+- **Notifications:** send a message when a species is seen for the first time, or again after a long absence.
 - **Statistics:** species per day or season, busiest hours.
 - **Season prior:** use the time of year to improve species scores.
 - **Lighter runtime:** run the models through ONNX to avoid installing PyTorch.
 - **Retention:** remove old clips automatically when R2 fills up.
 - **Design:** visual style for the web app.
+
+With the data already stored:
+
+- **Species page:** first and last sighting, best photos, usual hours and all visits of one species.
+- **Life list:** all species on the list as a collection, with the ones not seen yet greyed out.
+- **Day summary:** number of visits and species today, and the time of the first bird.
+- **Activity heatmap:** hour of day against month, per species. Needs a few months of data.
+- **First and last bird of the day:** compared with sunrise and sunset, calculated without an API.
+- **Best shots:** a gallery of the sharpest or most confident crops.
+- **Who visits together:** species that share a clip or follow each other.
+- **Bird box on the video:** draw the detection box and species name while a clip plays.
+- **More like this:** similar clips by embedding, also useful to spot wrong names.
+- **Doubtful clips:** list clips where the top 2 species score close together, to check first. Goes well with corrections.
+
+With extra data or parts:
+
+- **Weather:** link visits to temperature, rain and frost, from a free source.
+- **Feeder log:** note refills and the type of food, to see what attracts which species.
+- **Weekly mail or yearly recap:** highlights, new species and the busiest day.
+- **Highlight video:** join the best clips of the week with ffmpeg.
+- **Favourites:** let users mark clips. Like corrections, this needs a shared code or login, because the app is read-only.
+- **Data export:** a CSV of sightings.
 
 ## 14. Risks
 
