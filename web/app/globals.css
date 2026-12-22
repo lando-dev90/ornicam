@@ -407,6 +407,7 @@ main {
 
 .filters label {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 4px;
   width: 200px;
   font-size: 15px;
@@ -424,6 +425,15 @@ main {
   border: 1.5px solid var(--line);
   border-bottom-width: 4px;
   border-radius: var(--radius-control);
+}
+
+/* Safari on iOS gives a date field a width of its own, and centres the date. */
+.filters input[type="date"] {
+  appearance: none;
+}
+
+.filters ::-webkit-date-and-time-value {
+  text-align: left;
 }
 
 /* The browser's own arrow sits against the border. */
