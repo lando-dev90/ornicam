@@ -83,6 +83,7 @@ The worker is a plain CLI (`python -m birdcam.main`) with configuration from env
 /
 ├─ README.md
 ├─ CLAUDE.md
+├─ PROGRESS.md              # current status and next steps
 ├─ DEVELOPMENT_PLAN.md
 ├─ .github/workflows/
 │  ├─ ingest.yml              # cron + manual dispatch

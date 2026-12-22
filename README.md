@@ -1,8 +1,6 @@
 # Ornicam
 
-A Blink camera at a bird feeder, a worker that finds and names the birds, and a small web app to watch them. Hobby project, see [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md).
-
-**Status:** phase 2 is running every 2 hours. Phase 0 is still open: the first run on GitHub Actions worked on 22 December 2026; a second run at least a day later has to confirm that the login lasts.
+A Blink camera at a bird feeder, a worker that finds and names the birds, and a small web app to watch them. Hobby project, see [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the plan and [PROGRESS.md](PROGRESS.md) for the current status.
 
 ## Setup
 

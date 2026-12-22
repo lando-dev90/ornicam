@@ -1,6 +1,6 @@
 # Ornicam
 
-Hobby project for about 5 users: a Blink camera at a bird feeder, a Python worker that finds and names the birds, and a small web app. See `DEVELOPMENT_PLAN.md` for scope and phases.
+Hobby project for about 5 users: a Blink camera at a bird feeder, a Python worker that finds and names the birds, and a small web app. Read `PROGRESS.md` first for the current status and next steps. See `DEVELOPMENT_PLAN.md` for scope and phases.
 
 ## Git
 
@@ -21,4 +21,5 @@ Hobby project for about 5 users: a Blink camera at a bird feeder, a Python worke
 ## Working style
 
 - Keep it simple. Prefer the smallest solution that works for 5 users; put nice-to-haves in the backlog in `DEVELOPMENT_PLAN.md`.
-- Work phase by phase and stop after each phase so the acceptance criteria can be checked.
+- Work phase by phase and stop after each phase so the acceptance criteria can be checked. Update `PROGRESS.md` when a phase ends.
+- Put schema changes in `supabase/migrations/`, with the same version number as the migration applied to the project.
