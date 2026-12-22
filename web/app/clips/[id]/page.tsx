@@ -1,22 +1,42 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { OtherNames, SpeciesNames } from "@/app/species-names";
-import { getClip } from "@/lib/data";
+import { type Clip, getVisitClips } from "@/lib/data";
 import { formatDateTime, formatPercent, formatTime } from "@/lib/format";
+import { VisitPlayer } from "./visit-player";
 
-export const metadata: Metadata = { title: "Clip" };
+export const metadata: Metadata = { title: "Bezoek" };
 
-export default async function ClipPage({ params }: PageProps<"/clips/[id]">) {
-  const clip = await getClip((await params).id);
-  if (!clip) notFound();
+export default async function VisitPage({ params }: PageProps<"/clips/[id]">) {
+  const { id } = await params;
+  const clips = await getVisitClips(id);
+  if (!clips.length) notFound();
 
   return (
     <>
       <p>
         <Link href="/">← Alle bezoeken</Link>
       </p>
+      <VisitPlayer
+        key={id}
+        start={clips.findIndex((clip) => clip.id === Number(id))}
+        clips={clips.map((clip) => ({
+          id: clip.id,
+          videoUrl: clip.videoUrl,
+          thumbUrl: clip.thumbUrl,
+          time: formatTime(clip.recordedAt),
+          heading: <Heading clip={clip} />,
+          details: <Details clip={clip} />,
+        }))}
+      />
+    </>
+  );
+}
+
+function Heading({ clip }: { clip: Clip }) {
+  return (
+    <>
       <h1>
         <SpeciesNames species={clip.species} />
       </h1>
@@ -24,24 +44,13 @@ export default async function ClipPage({ params }: PageProps<"/clips/[id]">) {
       <p>
         {formatDateTime(clip.recordedAt)} · {clip.camera}
       </p>
-      <video src={clip.videoUrl} poster={clip.thumbUrl} controls playsInline preload="metadata" />
+    </>
+  );
+}
 
-      {clip.visitClips.length > 1 && (
-        <>
-          <h2>Dit bezoek ({clip.visitClips.length} clips)</h2>
-          <ul className="clips small">
-            {clip.visitClips.map((c) => (
-              <li key={c.id}>
-                <Link href={`/clips/${c.id}`} aria-current={c.id === clip.id ? "page" : undefined}>
-                  <Image src={c.thumbUrl} alt="" width={960} height={540} unoptimized />
-                  <small>{formatTime(c.recordedAt)}</small>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-
+function Details({ clip }: { clip: Clip }) {
+  return (
+    <>
       <h2>Beste gok van het model</h2>
       <ol>
         {clip.top3.map((s) => (

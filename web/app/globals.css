@@ -45,10 +45,17 @@ nav,
   list-style: none;
 }
 
-.clips a {
+.clips :is(a, button) {
   display: grid;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
   color: inherit;
+  font: inherit;
+  text-align: left;
   text-decoration: none;
+  cursor: pointer;
 }
 
 .clips img,
@@ -75,8 +82,8 @@ td {
   grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
 }
 
-.clips [aria-current] img {
-  outline: 3px solid currentColor;
+.clips [aria-current="true"] img {
+  outline: 3px solid CanvasText;
 }
 
 .other-names {

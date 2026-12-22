@@ -362,7 +362,7 @@ Runs `python -m birdcam.health` once a day and fails, so GitHub sends a mail, wh
 Next.js App Router with server components and the Supabase client using the publishable key. UI text in Dutch, times in Europe/Brussels.
 
 - `/`: visits, newest first. A visit bundles clips from one camera with the same main species and at most 5 minutes between them (the `visits` view). Shown with thumbnail, time, species and confidence. Filters on species (through `clip_species`), camera and date. Pagination.
-- `/clips/[id]`: video, the other clips of the visit, all species in the clip, top 3, detections.
+- `/clips/[id]`: plays the whole visit from this clip on, clip after clip, with all species in the clip, top 3, detections.
 - `/species`: clip count per species and last sighting.
 - `/status`: last run and login status per account, clip counts per status.
 

@@ -66,9 +66,9 @@ export default async function Home({ searchParams }: PageProps<"/">) {
         <>
           <p>{total === 1 ? "1 bezoek" : `${total} bezoeken`}</p>
           <ul className="clips">
-            {visits.map(({ cover, startedAt, clipCount }) => (
+            {visits.map(({ cover, firstClipId, startedAt, clipCount }) => (
               <li key={cover.id}>
-                <Link href={`/clips/${cover.id}`}>
+                <Link href={`/clips/${firstClipId}`}>
                   <Image src={cover.thumbUrl} alt="" width={960} height={540} unoptimized />
                   <strong>
                     <SpeciesNames species={cover.species} />

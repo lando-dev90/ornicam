@@ -21,12 +21,16 @@ export type ClipSummary = {
 
 export type Clip = ClipSummary & {
   videoUrl: string;
-  visitClips: ClipSummary[]; // all clips of the same visit, this one included
   top3: { name: string; conf: number }[];
   detections: { id: number; time: number; birdConf: number; species: SeenSpecies | null }[];
 };
 
-export type Visit = { cover: ClipSummary; startedAt: string; clipCount: number };
+export type Visit = {
+  cover: ClipSummary;
+  firstClipId: number;
+  startedAt: string;
+  clipCount: number;
+};
 
 export type Filters = {
   species?: string;
@@ -118,13 +122,14 @@ export async function getVisits(filters: Filters) {
   );
   const visits: Visit[] = rows.flatMap((row) => {
     const cover = covers.find((clip) => clip.id === row.cover_clip_id);
-    return cover ? [{ cover, startedAt: row.started_at, clipCount: row.clip_ids.length }] : [];
+    if (!cover) return [];
+    const [firstClipId] = row.clip_ids;
+    return [{ cover, firstClipId, startedAt: row.started_at, clipCount: row.clip_ids.length }];
   });
   const total = count ?? 0;
   return { visits, total, pages: Math.max(1, Math.ceil(total / PAGE_SIZE)) };
 }
 
-/** The given clips, oldest first. */
 async function getClipSummaries(
   supabase: ReturnType<typeof getSupabase>,
   ids: number[],
@@ -134,16 +139,24 @@ async function getClipSummaries(
     .from("clips")
     .select(CLIP_COLUMNS)
     .in("id", ids)
-    .order("recorded_at")
-    .order("id")
     .overrideTypes<ClipRow[], { merge: false }>();
   check(error);
   return (data ?? []).map(toSummary);
 }
 
-export async function getClip(id: string): Promise<Clip | null> {
-  if (!isId(id)) return null;
+/** All clips of the visit that this clip belongs to, oldest first. Empty if unknown. */
+export async function getVisitClips(clipId: string): Promise<Clip[]> {
+  if (!isId(clipId)) return [];
   const supabase = await db();
+  const visit = await supabase
+    .from("visits")
+    .select("clip_ids")
+    .contains("clip_ids", [clipId])
+    .maybeSingle()
+    .overrideTypes<Pick<VisitRow, "clip_ids">, { merge: false }>();
+  check(visit.error);
+  if (!visit.data) return [];
+
   type Row = ClipRow & {
     video_key: string;
     species_top3: { scientific_name: string; score: number }[] | null;
@@ -155,54 +168,37 @@ export async function getClip(id: string): Promise<Clip | null> {
       species: SpeciesRow | null;
     }[];
   };
-  const { data, error } = await supabase
-    .from("clips")
-    .select(
-      CLIP_COLUMNS +
-        ", video_key, species_top3, " +
-        "detections(id, frame_time_s, bird_conf, species_conf, species(name_nl, name_en, scientific_name))",
-    )
-    .eq("status", "accepted")
-    .eq("id", id)
-    .order("frame_time_s", { referencedTable: "detections" })
-    .maybeSingle()
-    .overrideTypes<Row, { merge: false }>();
-  check(error);
-  if (!data) return null;
-
-  const top3 = data.species_top3 ?? [];
-  const [names, visit] = await Promise.all([
+  const [clips, names] = await Promise.all([
     supabase
-      .from("species")
-      .select("scientific_name, name_nl")
-      .in(
-        "scientific_name",
-        top3.map((s) => s.scientific_name),
-      ),
-    supabase
-      .from("visits")
-      .select("clip_ids")
-      .contains("clip_ids", [id])
-      .maybeSingle()
-      .overrideTypes<Pick<VisitRow, "clip_ids">, { merge: false }>(),
+      .from("clips")
+      .select(
+        CLIP_COLUMNS +
+          ", video_key, species_top3, detections(id, frame_time_s, bird_conf, " +
+          "species_conf, species(name_nl, name_en, scientific_name))",
+      )
+      .in("id", visit.data.clip_ids)
+      .order("recorded_at")
+      .order("id")
+      .order("frame_time_s", { referencedTable: "detections" })
+      .overrideTypes<Row[], { merge: false }>(),
+    supabase.from("species").select("scientific_name, name_nl"),
   ]);
-  check(names.error ?? visit.error);
+  check(clips.error ?? names.error);
   const dutch = new Map(names.data?.map((s) => [s.scientific_name, s.name_nl]));
-  return {
-    ...toSummary(data),
-    videoUrl: publicUrl(data.video_key),
-    visitClips: await getClipSummaries(supabase, visit.data?.clip_ids ?? []),
-    top3: top3.map((s) => ({
+  return (clips.data ?? []).map((row) => ({
+    ...toSummary(row),
+    videoUrl: publicUrl(row.video_key),
+    top3: (row.species_top3 ?? []).map((s) => ({
       name: dutch.get(s.scientific_name) ?? s.scientific_name,
       conf: s.score,
     })),
-    detections: data.detections.map((d) => ({
+    detections: row.detections.map((d) => ({
       id: d.id,
       time: d.frame_time_s,
       birdConf: d.bird_conf,
       species: d.species && { ...toInfo(d.species), conf: d.species_conf ?? 0 },
     })),
-  };
+  }));
 }
 
 /** Species that were seen at least once, most clips first. */
