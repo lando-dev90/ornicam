@@ -26,7 +26,7 @@ To do by the owner: create a $1 budget alert at Cloudflare (see the README).
 
 ## What exists
 
-- **Supabase:** project `ornicam`, ref `hbbazmvnnonvuqjlksqs`, Frankfurt, free plan. Both migrations are applied. Other projects in the same organisation are unrelated; don't touch them.
+- **Supabase:** project `ornicam`, ref `hbbazmvnnonvuqjlksqs`, Frankfurt, free plan. All three migrations are applied. Other projects in the same organisation are unrelated; don't touch them.
 - **R2:** bucket `ornicam`, public through `r2.dev`. The token only reaches this bucket.
 - **GitHub:** all secrets are set, including the five for R2. The local `.env` has the same values, and `web/.env.local` has the publishable key.
 - **Vercel:** project `ornicam` in the personal team, deploys on every push to `main`. The three web variables are set. Preview deployments need a Vercel login, the production site doesn't.
@@ -50,6 +50,8 @@ To do by the owner: create a $1 budget alert at Cloudflare (see the README).
 
 - Accepted clips are public, although the camera also films a neighbouring house and the garden. The owner accepts this for now and keeps an eye on it.
 - Rejected clips are not saved, only their score (backlog).
+- Clips are bundled into visits by species and time. The app can't tell two birds of the same species apart.
+- Search engines are asked not to index the web app.
 - Accuracy is tracked over time and doesn't block a phase, because there is little test data.
 - The worker stops uploading at 8 GB, because Cloudflare has no spending limit for R2.
 - The Supabase security advisor reports two "Security Definer View" errors. Those are intentional.

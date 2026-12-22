@@ -5,6 +5,8 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: { default: "Ornicam", template: "%s | Ornicam" },
   description: "Vogels aan het voederhuisje",
+  // The camera also films the garden and a neighbouring house.
+  robots: { index: false, follow: false, noimageindex: true },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -16,7 +18,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             Ornicam
           </Link>
           <nav>
-            <Link href="/">Clips</Link>
+            <Link href="/">Bezoeken</Link>
             <Link href="/species">Soorten</Link>
             <Link href="/status">Status</Link>
           </nav>

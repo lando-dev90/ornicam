@@ -361,12 +361,12 @@ Runs `python -m birdcam.health` once a day and fails, so GitHub sends a mail, wh
 
 Next.js App Router with server components and the Supabase client using the publishable key. UI text in Dutch, times in Europe/Brussels.
 
-- `/`: accepted clips, newest first, with thumbnail, time, species and confidence. Filters on species (through `clip_species`), camera and date. Pagination.
-- `/clips/[id]`: video, all species in the clip, top 3, detections.
+- `/`: visits, newest first. A visit bundles clips from one camera with the same main species and at most 5 minutes between them (the `visits` view). Shown with thumbnail, time, species and confidence. Filters on species (through `clip_species`), camera and date. Pagination.
+- `/clips/[id]`: video, the other clips of the visit, all species in the clip, top 3, detections.
 - `/species`: clip count per species and last sighting.
 - `/status`: last run and login status per account, clip counts per status.
 
-Unknown species are shown as "Onbekend". Keep all data fetching in `web/lib/` so a later redesign only touches presentation.
+Search engines are asked not to index the site (`robots` in `web/app/layout.tsx`). Unknown species are shown as "Onbekend". Keep all data fetching in `web/lib/` so a later redesign only touches presentation.
 
 ## 12. Phases and acceptance criteria
 
@@ -429,7 +429,6 @@ Not part of the phases above. No fixed order.
 
 - **Save rejected clips:** keep the video or a thumbnail of rejected clips for about 30 days, to find missed birds and tune thresholds. These may show people, so they need a separate private bucket with a lifecycle rule.
 - **Person filter:** don't publish clips with a person in them. YOLO often calls a close-up bird a person, so this needs more than a simple check.
-- **Visits:** group clips from the same camera within N minutes (`visits` table, `clips.visit_id`).
 - **Clustering:** group similar or returning birds using the embeddings.
 - **Corrections:** let users fix the species, which also builds a labelled dataset.
 - **Local storage:** `LocalStorageClipSource` for a Sync Module 2 with USB stick, to work without a subscription.

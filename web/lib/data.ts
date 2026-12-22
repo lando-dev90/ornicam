@@ -17,9 +17,12 @@ export type ClipSummary = {
 
 export type Clip = ClipSummary & {
   videoUrl: string;
+  visitClips: ClipSummary[]; // all clips of the same visit, this one included
   top3: SeenSpecies[];
   detections: { id: number; time: number; birdConf: number; species: SeenSpecies | null }[];
 };
+
+export type Visit = { cover: ClipSummary; startedAt: string; clipCount: number };
 
 export type Filters = {
   species?: string;
@@ -41,6 +44,8 @@ type ClipRow = {
     species: { name_nl: string };
   }[];
 };
+
+type VisitRow = { started_at: string; clip_ids: number[]; cover_clip_id: number };
 
 const CLIP_COLUMNS =
   "id, recorded_at, thumb_key, species_id, cameras(name), " +
@@ -77,37 +82,55 @@ function toSummary(row: ClipRow): ClipSummary {
 
 const isId = (value?: string) => /^\d{1,15}$/.test(value ?? "");
 
-/** Accepted clips, newest first. Filters that make no sense are ignored. */
-export async function getClips(filters: Filters) {
+/** Visits, newest first. Filters that make no sense are ignored. */
+export async function getVisits(filters: Filters) {
   const supabase = await db();
-  const bySpecies = isId(filters.species);
   const from = (filters.page - 1) * PAGE_SIZE;
   let query = supabase
-    .from("clips")
-    .select(CLIP_COLUMNS + (bySpecies ? ", filter:clip_species!inner(species_id)" : ""), {
-      count: "exact",
-    })
-    .eq("status", "accepted")
-    .order("recorded_at", { ascending: false })
-    .order("id", { ascending: false })
+    .from("visits")
+    .select("started_at, clip_ids, cover_clip_id", { count: "exact" })
+    .order("started_at", { ascending: false })
+    .order("cover_clip_id", { ascending: false })
     .range(from, from + PAGE_SIZE - 1);
-  if (bySpecies) query = query.eq("filter.species_id", filters.species);
+  if (isId(filters.species)) query = query.contains("seen_species_ids", [filters.species]);
   if (filters.species === UNKNOWN) query = query.is("species_id", null);
   if (isId(filters.camera)) query = query.eq("camera_id", filters.camera);
   const start = startOfDay(filters.date ?? "");
   const end = startOfDay(filters.date ?? "", 1);
-  if (start && end) query = query.gte("recorded_at", start).lt("recorded_at", end);
+  if (start && end) query = query.gte("started_at", start).lt("started_at", end);
 
-  const { data, error, count } = await query.overrideTypes<ClipRow[], { merge: false }>();
-  // PGRST103: this page is past the last clip.
-  if (error?.code === "PGRST103") return { clips: [], total: 0, pages: 1 };
+  const { data, error, count } = await query.overrideTypes<VisitRow[], { merge: false }>();
+  // PGRST103: this page is past the last visit.
+  if (error?.code === "PGRST103") return { visits: [], total: 0, pages: 1 };
   check(error);
+  const rows = data ?? [];
+  const covers = await getClipSummaries(
+    supabase,
+    rows.map((row) => row.cover_clip_id),
+  );
+  const visits: Visit[] = rows.flatMap((row) => {
+    const cover = covers.find((clip) => clip.id === row.cover_clip_id);
+    return cover ? [{ cover, startedAt: row.started_at, clipCount: row.clip_ids.length }] : [];
+  });
   const total = count ?? 0;
-  return {
-    clips: (data ?? []).map(toSummary),
-    total,
-    pages: Math.max(1, Math.ceil(total / PAGE_SIZE)),
-  };
+  return { visits, total, pages: Math.max(1, Math.ceil(total / PAGE_SIZE)) };
+}
+
+/** The given clips, oldest first. */
+async function getClipSummaries(
+  supabase: ReturnType<typeof getSupabase>,
+  ids: number[],
+): Promise<ClipSummary[]> {
+  if (!ids.length) return [];
+  const { data, error } = await supabase
+    .from("clips")
+    .select(CLIP_COLUMNS)
+    .in("id", ids)
+    .order("recorded_at")
+    .order("id")
+    .overrideTypes<ClipRow[], { merge: false }>();
+  check(error);
+  return (data ?? []).map(toSummary);
 }
 
 export async function getClip(id: string): Promise<Clip | null> {
@@ -140,15 +163,27 @@ export async function getClip(id: string): Promise<Clip | null> {
   if (!data) return null;
 
   const top3 = data.species_top3 ?? [];
-  const names = await supabase
-    .from("species")
-    .select("scientific_name, name_nl")
-    .in("scientific_name", top3.map((s) => s.scientific_name));
-  check(names.error);
+  const [names, visit] = await Promise.all([
+    supabase
+      .from("species")
+      .select("scientific_name, name_nl")
+      .in(
+        "scientific_name",
+        top3.map((s) => s.scientific_name),
+      ),
+    supabase
+      .from("visits")
+      .select("clip_ids")
+      .contains("clip_ids", [id])
+      .maybeSingle()
+      .overrideTypes<Pick<VisitRow, "clip_ids">, { merge: false }>(),
+  ]);
+  check(names.error ?? visit.error);
   const dutch = new Map(names.data?.map((s) => [s.scientific_name, s.name_nl]));
   return {
     ...toSummary(data),
     videoUrl: publicUrl(data.video_key),
+    visitClips: await getClipSummaries(supabase, visit.data?.clip_ids ?? []),
     top3: top3.map((s) => ({
       name: dutch.get(s.scientific_name) ?? s.scientific_name,
       conf: s.score,

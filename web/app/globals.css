@@ -70,3 +70,11 @@ td {
   text-align: left;
   vertical-align: top;
 }
+
+.clips.small {
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+}
+
+.clips [aria-current] img {
+  outline: 3px solid currentColor;
+}

@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SpeciesNames } from "@/app/species-names";
 import { getClip } from "@/lib/data";
-import { formatDateTime, formatPercent } from "@/lib/format";
+import { formatDateTime, formatPercent, formatTime } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Clip" };
 
@@ -14,7 +15,7 @@ export default async function ClipPage({ params }: PageProps<"/clips/[id]">) {
   return (
     <>
       <p>
-        <Link href="/">← Alle clips</Link>
+        <Link href="/">← Alle bezoeken</Link>
       </p>
       <h1>
         <SpeciesNames species={clip.species} />
@@ -23,6 +24,22 @@ export default async function ClipPage({ params }: PageProps<"/clips/[id]">) {
         {formatDateTime(clip.recordedAt)} · {clip.camera}
       </p>
       <video src={clip.videoUrl} poster={clip.thumbUrl} controls playsInline preload="metadata" />
+
+      {clip.visitClips.length > 1 && (
+        <>
+          <h2>Dit bezoek ({clip.visitClips.length} clips)</h2>
+          <ul className="clips small">
+            {clip.visitClips.map((c) => (
+              <li key={c.id}>
+                <Link href={`/clips/${c.id}`} aria-current={c.id === clip.id ? "page" : undefined}>
+                  <Image src={c.thumbUrl} alt="" width={960} height={540} unoptimized />
+                  <small>{formatTime(c.recordedAt)}</small>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
 
       <h2>Beste gok van het model</h2>
       <ol>

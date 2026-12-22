@@ -5,7 +5,7 @@ export default function NotFound() {
     <>
       <h1>Niet gevonden</h1>
       <p>
-        Deze pagina of clip bestaat niet. <Link href="/">Naar alle clips</Link>
+        Deze pagina of clip bestaat niet. <Link href="/">Naar alle bezoeken</Link>
       </p>
     </>
   );

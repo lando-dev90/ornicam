@@ -6,6 +6,8 @@ const dateTime = new Intl.DateTimeFormat("nl-BE", {
   timeStyle: "short",
 });
 
+const time = new Intl.DateTimeFormat("nl-BE", { timeZone: TIME_ZONE, timeStyle: "medium" });
+
 const offset = new Intl.DateTimeFormat("en", {
   timeZone: TIME_ZONE,
   timeZoneName: "longOffset",
@@ -13,6 +15,10 @@ const offset = new Intl.DateTimeFormat("en", {
 
 export function formatDateTime(iso: string | null): string {
   return iso ? dateTime.format(new Date(iso)) : "nog nooit";
+}
+
+export function formatTime(iso: string): string {
+  return time.format(new Date(iso));
 }
 
 export function formatPercent(value: number | null): string {

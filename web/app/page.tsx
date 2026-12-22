@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { getCameras, getClips, getSpecies, UNKNOWN } from "@/lib/data";
+import { getCameras, getSpecies, getVisits, UNKNOWN } from "@/lib/data";
 import { formatDateTime } from "@/lib/format";
 import { SpeciesNames } from "./species-names";
 
@@ -12,8 +12,8 @@ export default async function Home({ searchParams }: PageProps<"/">) {
   };
   const active = { species: text("species"), camera: text("camera"), date: text("date") };
   const page = /^[1-9]\d{0,5}$/.test(text("page")) ? Number(text("page")) : 1;
-  const [{ clips, total, pages }, species, cameras] = await Promise.all([
-    getClips({ ...active, page }),
+  const [{ visits, total, pages }, species, cameras] = await Promise.all([
+    getVisits({ ...active, page }),
     getSpecies(),
     getCameras(),
   ]);
@@ -25,7 +25,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
 
   return (
     <>
-      <h1>Clips</h1>
+      <h1>Bezoeken</h1>
       <form className="filters" key={JSON.stringify(active)}>
         <label>
           Soort
@@ -58,23 +58,24 @@ export default async function Home({ searchParams }: PageProps<"/">) {
         {isFiltered && <Link href="/">Filters wissen</Link>}
       </form>
 
-      {clips.length === 0 ? (
+      {visits.length === 0 ? (
         <p>
-          Geen clips gevonden. {page > 1 && <Link href={pageHref(1)}>Naar de eerste pagina</Link>}
+          Geen bezoeken gevonden. {page > 1 && <Link href={pageHref(1)}>Naar de eerste pagina</Link>}
         </p>
       ) : (
         <>
-          <p>{total === 1 ? "1 clip" : `${total} clips`}</p>
+          <p>{total === 1 ? "1 bezoek" : `${total} bezoeken`}</p>
           <ul className="clips">
-            {clips.map((clip) => (
-              <li key={clip.id}>
-                <Link href={`/clips/${clip.id}`}>
-                  <Image src={clip.thumbUrl} alt="" width={960} height={540} unoptimized />
+            {visits.map(({ cover, startedAt, clipCount }) => (
+              <li key={cover.id}>
+                <Link href={`/clips/${cover.id}`}>
+                  <Image src={cover.thumbUrl} alt="" width={960} height={540} unoptimized />
                   <strong>
-                    <SpeciesNames species={clip.species} />
+                    <SpeciesNames species={cover.species} />
                   </strong>
                   <small>
-                    {formatDateTime(clip.recordedAt)} · {clip.camera}
+                    {formatDateTime(startedAt)} · {cover.camera}
+                    {clipCount > 1 && ` · ${clipCount} clips`}
                   </small>
                 </Link>
               </li>
@@ -83,7 +84,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
         </>
       )}
 
-      {clips.length > 0 && pages > 1 && (
+      {visits.length > 0 && pages > 1 && (
         <nav className="pages" aria-label="Pagina's">
           {page > 1 && <Link href={pageHref(page - 1)}>Nieuwer</Link>}
           <span>
