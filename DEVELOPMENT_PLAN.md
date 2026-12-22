@@ -35,7 +35,7 @@ This is a hobby project for about 5 users. Choose the simplest thing that works 
 
 ### Blink subscription
 
-The Sync Module Core has no local storage, so clips come from the Blink cloud and require an active subscription. Retention depends on region and on the Auto Delete setting in the Blink app. Check that setting and write the value in the README; the pipeline must fetch clips within that period.
+The Sync Module Core has no local storage, so clips come from the Blink cloud and require an active subscription. Retention depends on region and on the Auto Delete setting in the Blink app. It is set to **30 days** (checked 22 December 2026), so the pipeline must fetch clips within that period.
 
 Keep the clip source behind an interface (`ClipSource`). Only build `CloudClipSource` now, but don't put cloud-specific assumptions in the interface, so `LocalStorageClipSource` can be added later.
 

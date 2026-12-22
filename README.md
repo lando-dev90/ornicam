@@ -2,7 +2,7 @@
 
 A Blink camera at a bird feeder, a worker that finds and names the birds, and a small web app to watch them. Hobby project, see [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md).
 
-**Status:** phase 0, testing whether GitHub Actions can use a Blink login.
+**Status:** phase 0. The first run on GitHub Actions worked on 22 December 2026; a second run at least a day later has to confirm that the login lasts.
 
 ## Setup
 
@@ -23,6 +23,10 @@ uv run scripts/bootstrap_auth.py --account home
 It asks for the Blink email, password and 2FA code. Only the resulting tokens are saved, in Supabase. The password is never stored.
 
 Every login replaces the saved token, so don't run local scripts while a workflow is running.
+
+## Clip retention
+
+Auto Delete in the Blink app is set to 30 days. Clips that are not fetched within that time are lost.
 
 ## Test clips
 
