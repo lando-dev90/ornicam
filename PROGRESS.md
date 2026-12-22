@@ -1,6 +1,6 @@
 # Progress
 
-Where the project stands and what to know before continuing. Scope and phases are in [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md), setup and commands in [README.md](README.md). Update this file at the end of each phase.
+Where the project stands and what to know before continuing. What the project does is listed in the [README](README.md#what-it-does). Scope and phases are in [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md), setup and commands in [README.md](README.md). Update this file at the end of each phase.
 
 Last updated: 22 December 2026.
 
@@ -10,26 +10,39 @@ Last updated: 22 December 2026.
 |---|---|
 | 0. Blink spike | Works on GitHub Actions. Open: confirm at least a day later (after 23 December 2026, 14:30) that runs still work without a new 2FA code. The scheduled ingest runs prove this too. |
 | 1. Setup | Done |
-| 2. Ingest and bird detection | Done, runs every 2 hours |
+| 2. Ingest and bird detection | Done, scheduled every 2 hours (see below) |
 | 3. Species | Done, runs on GitHub Actions. Open: the owner checks the species, and no new bird has come in on Actions yet |
 | 4. Web app | Done, live at https://ornicam.vercel.app |
 | 5. Hardening | Built: retries, daily check and README steps. Open: a week of scheduled runs without manual work (until about 29 December 2026) |
 
+All five phases are built and live. What is left is waiting for proof over time, and work for the owner.
+
+Not proven yet, as of 22 December 2026, 17:15:
+
+- **No scheduled run has happened.** All runs so far were started by hand. Check with `gh run list --event schedule`.
+- **No new bird has come in on GitHub Actions** since the species code went live. Species ran on the 17 stored clips from a laptop.
+- **Species accuracy is not measured,** because the labels are not filled in.
+
 ## Next steps
 
 1. Close phase 0: check that ingest runs from 23 December or later succeeded (`gh run list --workflow ingest.yml`). Then remove `spike.yml` and `spike.py`, and their section in the README.
-2. Check that the first new bird on GitHub Actions gets a species.
+2. Check that scheduled runs happen, and that the first new bird on GitHub Actions gets a species.
 3. The owner fills in the `species` column in `worker/testdata/labels.csv`, with Dutch names such as `roodborst` and `koolmees`. Then `evaluate.py` can report species accuracy.
 4. Close phase 5: after a week, check that the scheduled runs of `ingest.yml` and `daily.yml` happened and were green. The backlog in the plan has ideas for later.
 
-To do by the owner: create a $1 budget alert at Cloudflare (see the README).
+To do by the owner:
+
+- Check that GitHub sent a mail about the failed "Daily check" of 22 December, which was a test. The warnings depend on those mails.
+- Create a $1 budget alert at Cloudflare (see the README).
 
 ## What exists
 
-- **Supabase:** project `ornicam`, ref `hbbazmvnnonvuqjlksqs`, Frankfurt, free plan. All three migrations are applied. Other projects in the same organisation are unrelated; don't touch them.
+- **Supabase:** project `ornicam`, ref `hbbazmvnnonvuqjlksqs`, Frankfurt, free plan. All three migrations are applied. The `visits` view bundles clips; it is computed on the fly, so reprocessing needs no extra step. Other projects in the same organisation are unrelated; don't touch them.
 - **R2:** bucket `ornicam`, public through `r2.dev`. The token only reaches this bucket.
 - **GitHub:** all secrets are set, including the five for R2. The local `.env` has the same values, and `web/.env.local` has the publishable key.
 - **Vercel:** project `ornicam` in the personal team, deploys on every push to `main`. The three web variables are set. Preview deployments need a Vercel login, the production site doesn't.
+- **Workflows:** `ingest.yml`, `daily.yml`, `ci.yml`, and `spike.yml` until phase 0 is closed.
+- **Stored now:** 17 clips in 5 visits: 13 clips with a robin, 4 with a great tit.
 - **First real run:** 27 clips, 17 accepted, 10 rejected, about 8 MB stored. A second run added no duplicates.
 
 ## Findings
@@ -43,6 +56,7 @@ To do by the owner: create a $1 budget alert at Cloudflare (see the README).
 - **Person filter:** YOLO often labels a close-up bird as a person, so rejecting clips with a "person" would drop real birds.
 - **Species seen so far:** 13 stored clips with a robin and 4 with a great tit. The main species matches what the crops show for all 17, judged by eye and not yet by the owner.
 - **Known species mistake:** `20261222-081916` also lists a blue tit, from 2 of its 9 crops. It only shows a great tit.
+- **Safari on iOS** sends the click of the tap that starts a video after the video has started. The player ignores that click, otherwise the video pauses at once. The owner confirmed playback on an iPhone.
 - **Purple light at dusk and dawn** makes robins look like tropical birds. That causes unknown crops and names under "Not on our list", but no clip lost its species.
 - **Preprocessing:** padding, squashing or colour-correcting the crops was not better than WingCLIP's own preprocessing (177 crops, each variant had 1 or more wrong clips).
 - **Outside the list:** with the true species removed from the list, a margin of 0.05 catches 147 of 177 crops. It wrongly rejects 13 of 177 when the species is on the list.

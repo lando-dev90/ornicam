@@ -2,6 +2,40 @@
 
 A Blink camera at a bird feeder, a worker that finds and names the birds, and a small web app to watch them: https://ornicam.vercel.app. Hobby project, see [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the plan and [PROGRESS.md](PROGRESS.md) for the current status.
 
+## What it does
+
+**Web app** (Dutch, public, no login)
+
+- **Bezoeken:** all visits, newest first, with thumbnail, time, camera, species and confidence. A visit bundles clips from one camera with the same main species and at most 5 minutes between them. It can't tell two birds of the same species apart.
+- **Filters** on species (or unknown), camera and date, 24 visits per page.
+- **Visit page:** plays all clips of the visit one after another. The controls hide while playing; a click, tap or the space bar pauses. Thumbnails jump to a clip. Per clip: the species seen, the model's top 3 and every detection.
+- **Species names** in Dutch, English and Latin.
+- **Soorten:** number of clips and last sighting per species.
+- **Status:** Blink login, last run, newest clip, and the number of clips with a bird, without a bird, waiting and failed.
+- Search engines are asked not to index the site.
+
+**Worker** (GitHub Actions, scheduled every 2 hours)
+
+- Fetches new clips from one or more Blink accounts, without duplicates. An interrupted run continues in the next one.
+- Keeps only clips with a bird. Rejected clips are not stored, only their score.
+- Names the bird from a list of 41 Belgian garden birds, or marks it unknown. It can find several species in one clip.
+- Removes the sound before a clip goes online.
+- Retries network problems, tries a broken clip 3 times, and stops uploading at 8 GB to stay in the free tier.
+- All models run inside the worker. No AI services are called.
+
+**Daily check** (GitHub Actions, scheduled every morning)
+
+- Fails, so GitHub sends a mail, when a new Blink login is needed, no clip came in for 3 days, storage is above 7 GB, or Supabase or R2 can't be reached.
+
+**Local scripts** in `worker/scripts/`
+
+- `bootstrap_auth.py`: log in to Blink with a 2FA code.
+- `download_samples.py`: save recent clips for testing.
+- `evaluate.py`: measure bird detection and species against your own labels.
+- `reprocess.py`: name the stored clips again after a change to the model or species list.
+
+**Not included:** correcting a species in the app, viewing rejected clips, notifications for new birds, and automatic removal of old clips. Ideas for later are in the [backlog](DEVELOPMENT_PLAN.md#13-backlog).
+
 ## Setup
 
 Needed: [uv](https://docs.astral.sh/uv/) and ffmpeg (`brew install uv ffmpeg`), and Node 22.
@@ -15,7 +49,7 @@ Needed: [uv](https://docs.astral.sh/uv/) and ffmpeg (`brew install uv ffmpeg`), 
 
 The security advisor reports `account_status` and `clip_status_counts` as "Security Definer View". That is on purpose: they show the status page totals that are otherwise hidden.
 
-### Cloudflare R2 (needed from phase 2)
+### Cloudflare R2
 
 1. Create a bucket named `ornicam`.
 2. In the bucket settings, enable the public development URL (`r2.dev`). Everything in this bucket is public.
@@ -35,10 +69,9 @@ Add these as repository secrets:
 | `SUPABASE_URL` | project URL |
 | `SUPABASE_SERVICE_ROLE_KEY` | secret key |
 | `BLINK_ACCOUNTS` | `[{"id": "home", "enabled": true}]` |
-| `R2_ACCOUNT_ID` | Cloudflare account ID (phase 2) |
-| `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | from the R2 API token (phase 2) |
-| `R2_BUCKET` | `ornicam` (phase 2) |
-| `R2_PUBLIC_BASE_URL` | the `r2.dev` URL (phase 2) |
+| `R2_ACCOUNT_ID` | Cloudflare account ID |
+| `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | from the R2 API token |
+| `R2_BUCKET` | `ornicam` |
 
 ### Vercel
 

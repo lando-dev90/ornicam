@@ -88,6 +88,7 @@ The worker is a plain CLI (`python -m birdcam.main`) with configuration from env
 ├─ .github/workflows/
 │  ├─ ingest.yml              # cron + manual dispatch
 │  ├─ daily.yml               # health checks
+│  ├─ spike.yml               # phase 0 check, to be removed
 │  └─ ci.yml                  # lint + tests
 ├─ worker/
 │  ├─ pyproject.toml
@@ -103,6 +104,9 @@ The worker is a plain CLI (`python -m birdcam.main`) with configuration from env
 │  │  ├─ detect.py            # YOLO detection + crops
 │  │  ├─ classify.py          # species + embedding
 │  │  ├─ vote.py              # combine crops per clip
+│  │  ├─ weights.py           # download and check model files
+│  │  ├─ retry.py             # retries for Blink requests
+│  │  ├─ spike.py             # phase 0 check, to be removed
 │  │  ├─ storage_r2.py        # upload to R2
 │  │  ├─ db.py                # Supabase reads/writes
 │  │  └─ species.py           # load species list
@@ -132,7 +136,7 @@ Worker secrets live in GitHub Actions Secrets, web variables in Vercel. Nothing 
 | `R2_ACCOUNT_ID` | Cloudflare account ID |
 | `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY` | token with write access to one bucket |
 | `R2_BUCKET` | e.g. `ornicam` |
-| `R2_PUBLIC_BASE_URL` | public bucket URL; also needed by the web app |
+| `R2_PUBLIC_BASE_URL` | public bucket URL, only used by the web app |
 
 ```json
 [
@@ -267,6 +271,8 @@ create index on detections (clip_id);
 
 **RLS:** enable it on every table. Public `select` on `cameras` and `species`, on `clips` where `status = 'accepted'`, and on `clip_species` and `detections` of accepted clips. No public access to `blink_accounts` and `blink_auth_state`. Column grants on `clips` hide `source_ref`, `error`, `attempts` and `embedding`, so the web app must name its columns instead of using `select *`.
 
+**Visits:** the view `visits` bundles accepted clips, see section 11. It runs with the rights of the reader, so RLS applies.
+
 **Status page:** it needs data that RLS hides, so expose two read-only views that run with owner rights: `account_status` (id, display name, auth status, last run, newest clip) and `clip_status_counts` (count per account and status). Supabase's security advisor reports these views as errors ("Security Definer View"); that is expected.
 
 **Storage:** a 768-float vector is about 3 KB. Store one per clip and none per detection, which leaves room for tens of thousands of clips in the 500 MB free tier. `reprocess.py` can compute crop embeddings again if needed.
@@ -363,7 +369,7 @@ Runs `python -m birdcam.health` once a day and fails, so GitHub sends a mail, wh
 
 Next.js App Router with server components and the Supabase client using the publishable key. UI text in Dutch, times in Europe/Brussels.
 
-- `/`: visits, newest first. A visit bundles clips from one camera with the same main species and at most 5 minutes between them (the `visits` view). Shown with thumbnail, time, species and confidence. Filters on species (through `clip_species`), camera and date. Pagination.
+- `/`: visits, newest first. A visit bundles clips from one camera with the same main species and at most 5 minutes between them (the `visits` view). Shown with thumbnail, time, species and confidence. Filters on species (any species seen in the visit), camera and date. Pagination.
 - `/clips/[id]`: plays the whole visit from this clip on, clip after clip, with all species in the clip, top 3, detections.
 - `/species`: clip count per species and last sighting.
 - `/status`: last run and login status per account, clip counts per status.
