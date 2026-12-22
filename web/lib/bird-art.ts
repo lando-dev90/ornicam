@@ -1,20 +1,5 @@
 /** Species with a drawing in public/birds/, named after the scientific name. */
-const DRAWN = new Set([
-  "aegithalos-caudatus",
-  "carduelis-carduelis",
-  "chloris-chloris",
-  "cyanistes-caeruleus",
-  "dendrocopos-major",
-  "erithacus-rubecula",
-  "fringilla-coelebs",
-  "parus-major",
-  "passer-domesticus",
-  "pica-pica",
-  "prunella-modularis",
-  "streptopelia-decaocto",
-  "troglodytes-troglodytes",
-  "turdus-merula",
-]);
+const DRAWN = new Set(process.env.DRAWN_BIRDS?.split(" "));
 
 /** The shape in public/silhouettes/ that comes closest, for species without a drawing. */
 const SILHOUETTES: Record<string, string> = {
@@ -44,6 +29,6 @@ const SILHOUETTES: Record<string, string> = {
 /** Picture of a species. Without a name, or for a finch-like bird, a grey finch. */
 export function birdArt(scientificName?: string): string {
   const slug = scientificName?.toLowerCase().replaceAll(" ", "-") ?? "";
-  if (DRAWN.has(slug)) return `/birds/${slug}.webp`;
+  if (DRAWN.has(`${slug}.webp`)) return `/birds/${slug}.webp`;
   return `/silhouettes/${SILHOUETTES[slug] ?? "keep"}.webp`;
 }

@@ -14,8 +14,9 @@ Last updated: 22 December 2026.
 | 3. Species | Done, runs on GitHub Actions. Open: the owner checks the species, and no new bird has come in on Actions yet |
 | 4. Web app | Done, live at https://ornicam.vercel.app |
 | 5. Hardening | Built: retries, daily check and README steps. Open: a week of scheduled runs without manual work (until about 29 December 2026) |
-| 6. Look and existing pages | Built, not pushed. Open: the owner checks it locally, including playback on an iPhone |
-| 7 to 11 | Not started. See the plan; 10 and 11 need a decision first |
+| 6. Look and existing pages | Done and live. Open: the owner checks playback on an iPhone after the change of the play button |
+| 7. Species | Done and live |
+| 8 to 11 | Not started. See the plan; 10 and 11 need a decision first |
 
 Phases 0 to 5 are built and live. What is left there is waiting for proof over time, and work for the owner.
 
@@ -27,7 +28,7 @@ Not proven yet, as of 22 December 2026, 17:15:
 
 ## Next steps
 
-For the new look: check phase 6 locally, push it, then start phase 7. For the earlier phases:
+For the new look: start phase 8. For the earlier phases:
 
 1. Close phase 0: check that ingest runs from 23 December or later succeeded (`gh run list --workflow ingest.yml`). Then remove `spike.yml` and `spike.py`, and their section in the README.
 2. Check that scheduled runs happen, and that the first new bird on GitHub Actions gets a species.
@@ -41,7 +42,7 @@ To do by the owner:
 
 ## What exists
 
-- **Supabase:** project `ornicam`, ref `hbbazmvnnonvuqjlksqs`, Frankfurt, free plan. All three migrations are applied. The `visits` view bundles clips; it is computed on the fly, so reprocessing needs no extra step. Other projects in the same organisation are unrelated; don't touch them.
+- **Supabase:** project `ornicam`, ref `hbbazmvnnonvuqjlksqs`, Frankfurt, free plan. All four migrations are applied. The `visits` view bundles clips; it and the `species_*` views are computed on the fly, so reprocessing needs no extra step. Other projects in the same organisation are unrelated; don't touch them.
 - **R2:** bucket `ornicam`, public through `r2.dev`. The token only reaches this bucket.
 - **GitHub:** all secrets are set, including the five for R2. The local `.env` has the same values, and `web/.env.local` has the publishable key.
 - **Vercel:** project `ornicam` in the personal team, deploys on every push to `main`. The three web variables are set. Preview deployments need a Vercel login, the production site doesn't.

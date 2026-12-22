@@ -10,7 +10,8 @@ A Blink camera at a bird feeder, a worker that finds and names the birds, and a 
 - **Filters** on species (or unknown), date and, with more than one camera, camera. 24 visits per page.
 - **Visit page:** plays all clips of the visit one after another. The controls hide while playing; a click, tap or the space bar pauses. Thumbnails jump to a clip. Per clip: the species seen, the model's top 3 and every detection.
 - **Species names** in Dutch, English and Latin.
-- **Soorten:** number of clips and last sighting per species.
+- **Soorten:** an album of all 41 species. Species not seen yet are grey. Filter on seen or not yet seen, and sort by most seen, last seen or name.
+- **Page per species:** first and last sighting, number of visits and clips, best photos, visits per hour and the latest visits.
 - **Status**, under "Schuurtje" in the menu: Blink login, last run, newest clip, and the number of clips with a bird, without a bird, waiting and failed.
 - Search engines are asked not to index the site.
 

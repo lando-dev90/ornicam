@@ -286,33 +286,105 @@ export async function getVisitClips(clipId: string): Promise<Clip[]> {
   }));
 }
 
-/** Species that were seen at least once, most clips first. */
-export async function getSpecies() {
-  const supabase = await db();
-  type Row = SpeciesRow & {
-    id: number;
-    total: { count: number }[];
-    latest: { clips: { recorded_at: string } }[];
+type StatsRow = SpeciesRow & {
+  id: number;
+  visit_count: number;
+  clip_count: number;
+  first_seen_at: string | null;
+  last_seen_at: string | null;
+};
+
+const STATS_COLUMNS =
+  "id, scientific_name, name_nl, name_en, visit_count, clip_count, first_seen_at, last_seen_at";
+
+export type SpeciesStats = SpeciesInfo & {
+  id: number;
+  visitCount: number;
+  clipCount: number;
+  seen: { firstAt: string; lastAt: string } | null; // null when not seen yet
+};
+
+function toStats(row: StatsRow): SpeciesStats {
+  return {
+    id: row.id,
+    ...toInfo(row),
+    visitCount: row.visit_count,
+    clipCount: row.clip_count,
+    seen:
+      row.first_seen_at && row.last_seen_at
+        ? { firstAt: row.first_seen_at, lastAt: row.last_seen_at }
+        : null,
   };
+}
+
+/** All species of the list, also those not seen yet. Most visits first. */
+export async function getSpecies(): Promise<SpeciesStats[]> {
+  const supabase = await db();
   const { data, error } = await supabase
-    .from("species")
-    .select(
-      "id, name_nl, name_en, scientific_name, total:clip_species(count), " +
-        "latest:clip_species(clips(recorded_at))",
-    )
-    .order("clips(recorded_at)", { referencedTable: "latest", ascending: false })
-    .limit(1, { referencedTable: "latest" })
-    .overrideTypes<Row[], { merge: false }>();
+    .from("species_stats")
+    .select(STATS_COLUMNS)
+    .order("visit_count", { ascending: false })
+    .order("clip_count", { ascending: false })
+    .order("id")
+    .overrideTypes<StatsRow[], { merge: false }>();
   check(error);
-  return (data ?? [])
-    .map((s) => ({
-      id: s.id,
-      ...toInfo(s),
-      clipCount: s.total[0]?.count ?? 0,
-      lastSeenAt: s.latest[0]?.clips.recorded_at ?? null,
-    }))
-    .filter((s) => s.clipCount > 0)
-    .sort((a, b) => b.clipCount - a.clipCount || a.name.localeCompare(b.name, "nl"));
+  return (data ?? []).map(toStats);
+}
+
+const PHOTOS = 4;
+const LATEST_VISITS = 5;
+
+/** Everything for the page of one species, or null when it doesn't exist. */
+export async function getSpeciesPage(id: string) {
+  if (!isId(id)) return null;
+  const supabase = await db();
+  const [stats, today, hours, photos, latest] = await Promise.all([
+    supabase
+      .from("species_stats")
+      .select(STATS_COLUMNS)
+      .eq("id", id)
+      .maybeSingle()
+      .overrideTypes<StatsRow, { merge: false }>(),
+    supabase
+      .from("clip_species")
+      .select("clip_id, clips!inner(recorded_at)", { count: "exact", head: true })
+      .eq("species_id", id)
+      .gte("clips.recorded_at", startOfDay(dayOf(new Date()))!),
+    supabase
+      .from("species_hours")
+      .select("hour, visit_count")
+      .eq("species_id", id)
+      .order("hour")
+      .overrideTypes<{ hour: number; visit_count: number }[], { merge: false }>(),
+    supabase
+      .from("species_photos")
+      .select("clip_id, recorded_at, best_crop_key, species_conf")
+      .eq("species_id", id)
+      .order("species_conf", { ascending: false })
+      .limit(PHOTOS)
+      .overrideTypes<
+        { clip_id: number; recorded_at: string; best_crop_key: string; species_conf: number }[],
+        { merge: false }
+      >(),
+    queryVisits(supabase, { species: id })
+      .order("started_at", { ascending: false })
+      .limit(LATEST_VISITS)
+      .overrideTypes<VisitRow[], { merge: false }>(),
+  ]);
+  check(stats.error ?? today.error ?? hours.error ?? photos.error ?? latest.error);
+  if (!stats.data) return null;
+  return {
+    species: toStats(stats.data),
+    clipsToday: today.count ?? 0,
+    hours: (hours.data ?? []).map((h) => ({ hour: h.hour, visits: h.visit_count })),
+    photos: (photos.data ?? []).map((p) => ({
+      clipId: p.clip_id,
+      url: publicUrl(p.best_crop_key),
+      recordedAt: p.recorded_at,
+      conf: p.species_conf,
+    })),
+    visits: await toVisits(supabase, latest.data ?? []),
+  };
 }
 
 export async function getCameras(): Promise<{ id: number; name: string }[]> {

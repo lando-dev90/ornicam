@@ -851,6 +851,371 @@ main {
   cursor: pointer;
 }
 
+/* ---------- Species: album ---------- */
+
+.block {
+  display: grid;
+  gap: 18px;
+}
+
+.block > h2 {
+  font-size: 34px;
+}
+
+.album-eggs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.album-eggs :is(img, svg) {
+  width: 20px;
+  height: 26px;
+}
+
+.album-eggs path {
+  fill: rgb(251 247 234 / 60%);
+  stroke: #6f6a50;
+  stroke-width: 1.3;
+  stroke-dasharray: 3 2.4;
+}
+
+.album-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: end;
+  justify-content: space-between;
+}
+
+.tabs {
+  display: flex;
+  gap: 3px;
+  padding: 4px;
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-bottom-width: 4px;
+  border-radius: var(--radius-card);
+}
+
+.tabs a {
+  display: grid;
+  place-items: center;
+  min-height: 46px;
+  padding: 4px 18px;
+  font-weight: 800;
+  text-decoration: none;
+  border-radius: var(--radius-control);
+}
+
+.tabs [aria-current] {
+  background: var(--selected);
+}
+
+.bird-picture {
+  display: block;
+  padding: 6px;
+  background: center / 112% 100% no-repeat;
+}
+
+.bird-picture img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+
+/* A drawing that looks like the pictures in public/silhouettes/. */
+.grey {
+  filter: grayscale(1) contrast(0.25) brightness(1.1) sepia(0.2) opacity(0.65);
+}
+
+.oker {
+  background-image: url("/textures/vlek-oker.webp");
+}
+
+.groen {
+  background-image: url("/textures/vlek-groen.webp");
+}
+
+.blauw {
+  background-image: url("/textures/vlek-blauw.webp");
+}
+
+.album {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.species-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  font-size: 15px;
+  line-height: 1.3;
+  text-decoration: none;
+}
+
+.species-names {
+  display: grid;
+  gap: 3px;
+  hyphens: auto;
+}
+
+.species-card em {
+  display: block;
+}
+
+.species-foot {
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1.5px dashed var(--line);
+}
+
+.last {
+  display: block;
+  color: var(--ink-soft);
+}
+
+.last .new-pill {
+  margin-left: 0;
+}
+
+.album-todo {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.album-todo a {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+  padding: 10px 6px 12px;
+  color: var(--ink-soft);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  text-decoration: none;
+  hyphens: auto;
+  border: 2px dashed #b9ae8c;
+  border-radius: var(--radius-card);
+}
+
+.album-todo img {
+  width: 82%;
+  height: auto;
+}
+
+/* A species that was seen for the first time today is a wide card, except on phones. */
+@media (min-width: 600px) {
+  .species-card.new {
+    display: grid;
+    grid-column: span 2;
+    grid-template-rows: 1fr auto;
+    grid-template-columns: 52% minmax(0, 1fr);
+    gap: 0 14px;
+  }
+
+  .new .bird-picture {
+    grid-row: span 2;
+    align-self: center;
+  }
+
+  .new .species-names {
+    align-self: center;
+  }
+
+  .new .card-title {
+    font-size: 32px;
+  }
+
+  .new .stamp {
+    top: -14px;
+    right: auto;
+    left: -10px;
+    transform: rotate(-9deg);
+  }
+}
+
+/* ---------- Species: one species ---------- */
+
+.species-top {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  grid-template-columns: minmax(0, 470px) minmax(0, 1fr);
+  gap: 22px 36px;
+}
+
+.species-top .visit-heading {
+  align-self: end;
+}
+
+.species-top h1 {
+  font-size: 88px;
+  hyphens: auto;
+}
+
+.species-top .bird-picture {
+  grid-row: 1 / span 2;
+  grid-column: 1;
+  padding: 22px;
+  background-size: 104% 104%;
+}
+
+.facts {
+  align-self: start;
+  margin: 0;
+}
+
+dl.facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 20px;
+  font-size: 15px;
+}
+
+.facts dt {
+  color: var(--ink-soft);
+}
+
+.facts dd {
+  margin: 0;
+}
+
+.facts dt + dd {
+  font: 400 27px/1.15 var(--font-display);
+}
+
+.photos {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.photos a {
+  padding: 8px 8px 10px;
+  font-size: 16px;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  background: #fffdf5;
+  border: 1px solid var(--line);
+  box-shadow: 0 5px 12px rgb(74 58 28 / 16%);
+  transform: rotate(-1.4deg);
+}
+
+.photos a:nth-child(2) {
+  transform: rotate(0.9deg);
+}
+
+.photos a:nth-child(3) {
+  transform: rotate(-0.6deg);
+}
+
+.photos a:nth-child(4) {
+  transform: rotate(1.5deg);
+}
+
+.photos img {
+  width: 100%;
+  height: auto;
+  margin-bottom: 6px;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+.species-hours h2 {
+  margin-bottom: 12px;
+  font-size: 34px;
+}
+
+.hour-bars {
+  display: flex;
+  margin-top: 14px;
+  padding: 0;
+  font-size: 15px;
+  list-style: none;
+}
+
+.hour-bars li {
+  display: flex;
+  flex: 1;
+  flex-direction: column-reverse;
+  min-width: 0;
+  text-align: center;
+}
+
+.hour {
+  padding-top: 6px;
+  color: var(--ink-soft);
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+  justify-content: flex-end;
+  height: 176px;
+  font-weight: 700;
+  border-bottom: 4px solid var(--bark);
+}
+
+.column span {
+  width: calc(100% - 4px);
+  max-width: 34px;
+  background: var(--robin);
+  border-radius: 6px 6px 0 0;
+}
+
+.species-visits ul {
+  display: grid;
+  gap: 10px;
+  padding: 0;
+  list-style: none;
+}
+
+.species-visits > .button {
+  justify-self: center;
+}
+
+.visit-row {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  padding: 10px;
+  font-size: 16px;
+  text-decoration: none;
+}
+
+.visit-row > img {
+  flex: none;
+  width: 128px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: var(--radius-control);
+}
+
+.visit-row-text {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 2px 20px;
+  align-items: center;
+  min-width: 0;
+}
+
+.visit-row .card-title {
+  min-width: 190px;
+  font-size: 24px;
+}
+
 /* ---------- Status ---------- */
 
 .accounts {
@@ -1016,6 +1381,43 @@ main {
 }
 
 @media (max-width: 899px) {
+  .block {
+    gap: 14px;
+  }
+
+  .album {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .album-todo {
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 10px;
+  }
+
+  .species-top {
+    grid-template-rows: none;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .species-top h1 {
+    font-size: 56px;
+  }
+
+  .species-top .bird-picture {
+    grid-row: auto;
+    justify-self: center;
+    width: min(260px, 100%);
+    padding: 14px;
+  }
+
+  /* The photos go below the hours. */
+  .species-photos,
+  .species-visits {
+    order: 1;
+  }
+
   :root {
     --side: 20px;
   }
@@ -1037,6 +1439,8 @@ main {
   }
 
   .day-head h2,
+  .block > h2,
+  .species-hours h2,
   .accounts h2 {
     font-size: 28px;
   }
@@ -1178,6 +1582,61 @@ main {
 
   .padded {
     padding: 18px 16px;
+  }
+
+  .album-eggs {
+    gap: 5px;
+  }
+
+  .album-eggs :is(img, svg) {
+    width: 17px;
+    height: 22px;
+  }
+
+  .album-filters > * {
+    width: 100%;
+  }
+
+  .tabs a {
+    flex: 1;
+    padding: 4px;
+    font-size: 16px;
+  }
+
+  .album,
+  .photos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .species-card .stamp,
+  .species-foot .comma {
+    display: none;
+  }
+
+  .species-foot .clips {
+    display: block;
+  }
+
+  .visit-row {
+    gap: 12px;
+  }
+
+  .visit-row > img {
+    width: 96px;
+    height: 68px;
+  }
+
+  .visit-row .card-title {
+    min-width: 100%;
+    font-size: 22px;
+  }
+
+  .visit-row .eggs {
+    flex: none;
+    max-width: 70px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
   }
 
   .filters label {

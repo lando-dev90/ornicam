@@ -60,7 +60,7 @@ async function Visits({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
         active={active}
         cameras={cameras}
         species={[
-          ...species.map((s) => ({ id: s.id, name: capitalize(s.name) })),
+          ...species.filter((s) => s.seen).map((s) => ({ id: s.id, name: capitalize(s.name) })),
           { id: UNKNOWN, name: "Onbekend" },
         ]}
       />

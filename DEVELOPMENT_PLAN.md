@@ -273,7 +273,7 @@ create index on detections (clip_id);
 
 **RLS:** enable it on every table. Public `select` on `cameras` and `species`, on `clips` where `status = 'accepted'`, and on `clip_species` and `detections` of accepted clips. No public access to `blink_accounts` and `blink_auth_state`. Column grants on `clips` hide `source_ref`, `error`, `attempts` and `embedding`, so the web app must name its columns instead of using `select *`.
 
-**Visits:** the view `visits` bundles accepted clips, see section 11. It runs with the rights of the reader, so RLS applies.
+**Visits:** the view `visits` bundles accepted clips, see section 11. It runs with the rights of the reader, so RLS applies. `species_stats`, `species_hours` and `species_photos` build on it in the same way, for the species pages. A visit counts for every species seen in it.
 
 **Status page:** it needs data that RLS hides, so expose two read-only views that run with owner rights: `account_status` (id, display name, auth status, last run, newest clip) and `clip_status_counts` (count per account and status). Supabase's security advisor reports these views as errors ("Security Definer View"); that is expected.
 
@@ -373,10 +373,11 @@ Next.js App Router with server components and the Supabase client using the publ
 
 - `/`: visits, newest first. A visit bundles clips from one camera with the same main species and at most 5 minutes between them (the `visits` view). Shown per day with thumbnail, time, species and confidence. Above the list, the visits of today (or the last day that had some) sit on a branch, by time. Sunrise and sunset are calculated in `web/lib/sun.ts` for Kortrijk. Filters on species (any species seen in the visit), camera and date. Pagination.
 - `/clips/[id]`: plays the whole visit from this clip on, clip after clip, with all species in the clip, top 3, detections.
-- `/species`: clip count per species and last sighting.
+- `/species`: the album. Seen species with visits, clips and last sighting, the others in grey. Filter and sorting are in the URL.
+- `/species/[id]`: facts, best photos (at most one per visit), visits per hour and the latest visits of one species.
 - `/status`: last run and login status per account, clip counts per status.
 
-Fonts and images are served by the app. Bird drawings are in `web/public/birds/`, named after the scientific name; `web/lib/bird-art.ts` lists them and picks a grey shape for the other species.
+Fonts and images are served by the app. Bird drawings are in `web/public/birds/`, named after the scientific name; to add or replace one, only change the file and build again. `web/lib/bird-art.ts` picks a grey shape for the other species.
 
 Search engines are asked not to index the site (`robots` in `web/app/layout.tsx`). Unknown species are shown as "Onbekend". Keep all data fetching in `web/lib/` so a later redesign only touches presentation.
 

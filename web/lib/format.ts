@@ -47,6 +47,17 @@ export function formatDay(day: string, weekday = true): string {
   });
 }
 
+/** "23 feb", with the year when it isn't this year. */
+export function formatShortDay(day: string): string {
+  const thisYear = day.slice(0, 4) === dayOf(new Date()).slice(0, 4);
+  return new Date(day).toLocaleDateString(LOCALE, {
+    timeZone: "UTC",
+    day: "numeric",
+    month: "short",
+    year: thisYear ? undefined : "numeric",
+  });
+}
+
 /** "vandaag", "gisteren" or "26 februari" */
 export function formatRecentDay(day: string): string {
   return ["vandaag", "gisteren"][daysAgo(day)] ?? formatDay(day, false);
