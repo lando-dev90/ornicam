@@ -95,6 +95,7 @@ def entry(media_id, created_at, **extra):
         "id": media_id,
         "created_at": created_at,
         "media": f"/{media_id}.mp4",
+        "device_id": 5,
         "device_name": "Feeder",
     } | extra
 
@@ -155,7 +156,7 @@ class FakeBlink:
     ],
 )
 def test_download(tmp_path, status, data, ok):
-    ref = ClipRef("1", datetime.now(UTC), "Feeder", {"path": "/1.mp4"})
+    ref = ClipRef("1", datetime.now(UTC), "5", "Feeder", {"path": "/1.mp4"})
     dest = tmp_path / "1.mp4"
     run = CloudClipSource(FakeBlink(status, data)).download(ref, dest)
     if ok:

@@ -10,6 +10,7 @@ from typing import Any, Protocol
 class ClipRef:
     media_id: str
     recorded_at: datetime
+    camera_id: str
     camera_name: str
     source_ref: dict[str, Any]  # what the source needs to download the clip
 

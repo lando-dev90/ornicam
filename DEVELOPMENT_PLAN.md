@@ -69,7 +69,7 @@ Keep the clip source behind an interface (`ClipSource`). Only build `CloudClipSo
 |---|---|---|
 | Background job | GitHub Actions, `schedule` + `workflow_dispatch` | Free, runs Python and PyTorch on CPU. |
 | Blink access | `blinkpy >= 0.26.0` (unofficial) | There is no official API. Older versions use an endpoint that stopped listing new clips in November 2026. |
-| Bird detection | YOLO nano (`ultralytics`), COCO class `bird` | Small, fast on CPU, no training. |
+| Bird detection | YOLO small, `yolo26s` (`ultralytics`), COCO class `bird` | Fast on CPU, no training. Finds more birds than nano on our own clips. |
 | Species | WingCLIP 0.3, limited to a Belgian species list | Small and made for birds. BioCLIP 2 (MIT) is the fallback; it shares the same embedding space and text matrix. |
 | Video storage | Cloudflare R2 | 10 GB free, no egress costs. |
 | Metadata | Supabase Postgres with `pgvector` | Free, SQL, vectors for later clustering. |
@@ -146,6 +146,8 @@ Worker secrets live in GitHub Actions Secrets, web variables in Vercel. Nothing 
 | Name | Default | Meaning |
 |---|---|---|
 | `MAX_FRAMES` | `20` | frames per clip, spread evenly over the whole clip |
+| `MAX_FPS` | `4` | upper limit for short clips |
+| `YOLO_SIZE` | `640` | input size; larger finds fewer birds, because they are close by |
 | `BIRD_CONF` | `0.35` | minimum YOLO confidence for `bird` |
 | `MIN_BIRD_FRAMES` | `2` | frames with a bird needed to keep a clip |
 | `SPECIES_MIN_CONF` | `0.40` | below this the species is unknown |
@@ -288,15 +290,15 @@ Supabase pauses free projects after a week of inactivity. The cron writes keep t
 
 ### 9.2 Frames
 
-- Read the duration with `ffprobe` and take at most `MAX_FRAMES` frames spread over the whole clip, at most 2 per second.
+- Read the duration with `ffprobe` and take at most `MAX_FRAMES` frames spread over the whole clip, at most `MAX_FPS` per second. Most clips last 5 seconds.
 - The frame with the highest bird confidence becomes the thumbnail.
 
 ### 9.3 Bird or not
 
-- YOLO nano on each frame, class `bird` only (COCO index 14).
+- YOLO on each frame, class `bird` only (COCO index 14).
 - `accepted` when at least `MIN_BIRD_FRAMES` frames have a detection above `BIRD_CONF`, otherwise `rejected_no_bird`.
 - Store box and confidence in `detections` for accepted clips. For rejected clips, only store `bird_frame_count` and `max_bird_conf`.
-- Birds at a feeder can be small in the frame. If birds are missed, try a larger inference size before lowering thresholds.
+- Birds sit very close to the camera and are often cut off at the bottom. Those are the ones that get missed.
 
 ### 9.4 Species
 
@@ -423,7 +425,7 @@ The camera has only been running since 21 December 2026, so there is little test
 Not part of the phases above. No fixed order.
 
 - **Save rejected clips:** keep the video or a thumbnail of rejected clips for about 30 days, to find missed birds and tune thresholds. These may show people, so they need a separate private bucket with a lifecycle rule.
-- **Person filter:** don't publish clips where YOLO also sees a person.
+- **Person filter:** don't publish clips with a person in them. YOLO often calls a close-up bird a person, so this needs more than a simple check.
 - **Visits:** group clips from the same camera within N minutes (`visits` table, `clips.visit_id`).
 - **Clustering:** group similar or returning birds using the embeddings.
 - **Corrections:** let users fix the species, which also builds a labelled dataset.

@@ -6,7 +6,13 @@ requires-python = ">=3.12"
 dependencies = [
   "aiohttp>=3.14.3",
   "blinkpy==0.26.0",
+  "boto3>=1.45",
+  "opencv-python-headless>=5.1",
+  "pillow>=11",
   "python-dotenv>=1.0",
+  "torch>=2.16",
+  "torchvision>=0.29",
+  "ultralytics>=8.4",
 ]
 
 [dependency-groups]
@@ -29,6 +35,21 @@ testpaths = ["tests"]
 files = ["src", "scripts"]
 
 [[tool.mypy.overrides]]
-module = "blinkpy.*"
+module = ["blinkpy.*", "boto3.*", "botocore.*", "ultralytics.*"]
 ignore_missing_imports = true
 follow_untyped_imports = true
+
+# The CPU build is much smaller; the default Linux build includes CUDA.
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+# ultralytics asks for the desktop build of OpenCV, which needs system libraries that
+# servers don't have. The headless build above replaces it.
+[tool.uv]
+override-dependencies = ["opencv-python ; sys_platform == 'never'"]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+torchvision = { index = "pytorch-cpu" }

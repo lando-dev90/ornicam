@@ -18,6 +18,7 @@ def parse_entry(entry: dict[str, Any]) -> ClipRef:
         return ClipRef(
             media_id=str(entry["id"]),
             recorded_at=datetime.fromisoformat(entry["created_at"]),
+            camera_id=str(entry["device_id"]),
             camera_name=entry.get("device_name") or "",
             source_ref={"path": entry["media"]},
         )

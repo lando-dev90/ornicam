@@ -6,7 +6,7 @@ A Blink camera at a bird feeder, a worker that finds and names the birds, and a 
 
 ## Setup
 
-Needed: [uv](https://docs.astral.sh/uv/) (`brew install uv`) and Node 22.
+Needed: [uv](https://docs.astral.sh/uv/) and ffmpeg (`brew install uv ffmpeg`), and Node 22.
 
 ### Supabase
 
@@ -68,6 +68,28 @@ uv run scripts/download_samples.py --account home --days 7
 
 Clips go to `worker/testdata/`, which is gitignored. Fill in `has_bird` (yes/no) and `species` in `labels.csv` by hand.
 
+## Fetching clips
+
+```sh
+gh workflow run ingest.yml                             # everything new
+gh workflow run ingest.yml -f dry_run=true -f limit=5  # analyse only, save nothing
+```
+
+Locally: `uv run python -m birdcam.main --dry-run --limit 5` in `worker/`.
+
+A clip that fails is tried 3 times and then stays on status `error`. To try again: `update clips set attempts = 0 where status = 'error';`
+
+## Bird detection
+
+`uv run scripts/evaluate.py` compares the detector with your labels. On 22 December 2026, with 27 clips:
+
+| Model | Birds found | False alarms |
+|---|---|---|
+| `yolo26s` at 640 px (in use) | 17 of 19 | 0 of 8 |
+| `yolo26n` at 640 px | 16 of 19 | 0 of 8 |
+
+The thresholds were chosen on these same clips, so expect somewhat lower results on new ones. Larger input finds fewer birds, because they sit very close to the camera.
+
 ## Phase 0 check
 
 ```sh
@@ -75,6 +97,13 @@ gh workflow run spike.yml
 ```
 
 Logs in, counts the clips of the last 24 hours and downloads one to a temporary folder. The same check runs locally with `uv run python -m birdcam.spike`.
+
+## Licences
+
+| Part | Licence |
+|---|---|
+| `ultralytics` and its YOLO weights | AGPL-3.0 |
+| `blinkpy` | MIT |
 
 ## Development
 
