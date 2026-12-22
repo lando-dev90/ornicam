@@ -78,3 +78,12 @@ td {
 .clips [aria-current] img {
   outline: 3px solid currentColor;
 }
+
+.other-names {
+  display: block;
+  opacity: 0.75;
+}
+
+h1:has(+ .other-names) {
+  margin-bottom: 0;
+}

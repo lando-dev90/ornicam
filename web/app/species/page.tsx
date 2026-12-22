@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { OtherNames } from "@/app/species-names";
 import { getSpecies } from "@/lib/data";
 import { formatDateTime } from "@/lib/format";
 
@@ -25,7 +26,8 @@ export default async function SpeciesPage() {
             {species.map((s) => (
               <tr key={s.id}>
                 <td>
-                  <Link href={`/?species=${s.id}`}>{s.name}</Link> <em>{s.scientificName}</em>
+                  <Link href={`/?species=${s.id}`}>{s.name}</Link>
+                  <OtherNames species={[s]} />
                 </td>
                 <td>{s.clipCount}</td>
                 <td>{formatDateTime(s.lastSeenAt)}</td>

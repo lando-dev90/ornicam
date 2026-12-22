@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { SpeciesNames } from "@/app/species-names";
+import { OtherNames, SpeciesNames } from "@/app/species-names";
 import { getClip } from "@/lib/data";
 import { formatDateTime, formatPercent, formatTime } from "@/lib/format";
 
@@ -20,6 +20,7 @@ export default async function ClipPage({ params }: PageProps<"/clips/[id]">) {
       <h1>
         <SpeciesNames species={clip.species} />
       </h1>
+      <OtherNames species={clip.species} />
       <p>
         {formatDateTime(clip.recordedAt)} · {clip.camera}
       </p>

@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { getCameras, getSpecies, getVisits, UNKNOWN } from "@/lib/data";
 import { formatDateTime } from "@/lib/format";
-import { SpeciesNames } from "./species-names";
+import { OtherNames, SpeciesNames } from "./species-names";
 
 export default async function Home({ searchParams }: PageProps<"/">) {
   const params = await searchParams;
@@ -73,6 +73,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
                   <strong>
                     <SpeciesNames species={cover.species} />
                   </strong>
+                  <OtherNames species={cover.species} />
                   <small>
                     {formatDateTime(startedAt)} · {cover.camera}
                     {clipCount > 1 && ` · ${clipCount} clips`}

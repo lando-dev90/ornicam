@@ -5,7 +5,11 @@ import { getSupabase } from "./supabase";
 export const PAGE_SIZE = 24;
 export const UNKNOWN = "onbekend";
 
-export type SeenSpecies = { name: string; conf: number };
+export type SpeciesInfo = { name: string; nameEn: string | null; scientificName: string };
+
+export type SeenSpecies = SpeciesInfo & { conf: number };
+
+type SpeciesRow = { name_nl: string; name_en: string | null; scientific_name: string };
 
 export type ClipSummary = {
   id: number;
@@ -18,7 +22,7 @@ export type ClipSummary = {
 export type Clip = ClipSummary & {
   videoUrl: string;
   visitClips: ClipSummary[]; // all clips of the same visit, this one included
-  top3: SeenSpecies[];
+  top3: { name: string; conf: number }[];
   detections: { id: number; time: number; birdConf: number; species: SeenSpecies | null }[];
 };
 
@@ -41,7 +45,7 @@ type ClipRow = {
     species_id: number;
     conf: number;
     crop_count: number;
-    species: { name_nl: string };
+    species: SpeciesRow;
   }[];
 };
 
@@ -49,7 +53,7 @@ type VisitRow = { started_at: string; clip_ids: number[]; cover_clip_id: number 
 
 const CLIP_COLUMNS =
   "id, recorded_at, thumb_key, species_id, cameras(name), " +
-  "clip_species(species_id, conf, crop_count, species(name_nl))";
+  "clip_species(species_id, conf, crop_count, species(name_nl, name_en, scientific_name))";
 
 async function db() {
   await connection(); // always show current data
@@ -66,6 +70,10 @@ function publicUrl(key: string): string {
   return `${base.replace(/\/$/, "")}/${key}`;
 }
 
+function toInfo(row: SpeciesRow): SpeciesInfo {
+  return { name: row.name_nl, nameEn: row.name_en, scientificName: row.scientific_name };
+}
+
 function toSummary(row: ClipRow): ClipSummary {
   const isMain = (id: number) => Number(id === row.species_id);
   const seen = row.clip_species.toSorted(
@@ -76,7 +84,7 @@ function toSummary(row: ClipRow): ClipSummary {
     recordedAt: row.recorded_at,
     thumbUrl: publicUrl(row.thumb_key),
     camera: row.cameras?.name ?? "Camera",
-    species: seen.map((s) => ({ name: s.species.name_nl, conf: s.conf })),
+    species: seen.map((s) => ({ ...toInfo(s.species), conf: s.conf })),
   };
 }
 
@@ -144,7 +152,7 @@ export async function getClip(id: string): Promise<Clip | null> {
       frame_time_s: number;
       bird_conf: number;
       species_conf: number | null;
-      species: { name_nl: string } | null;
+      species: SpeciesRow | null;
     }[];
   };
   const { data, error } = await supabase
@@ -152,7 +160,7 @@ export async function getClip(id: string): Promise<Clip | null> {
     .select(
       CLIP_COLUMNS +
         ", video_key, species_top3, " +
-        "detections(id, frame_time_s, bird_conf, species_conf, species(name_nl))",
+        "detections(id, frame_time_s, bird_conf, species_conf, species(name_nl, name_en, scientific_name))",
     )
     .eq("status", "accepted")
     .eq("id", id)
@@ -192,7 +200,7 @@ export async function getClip(id: string): Promise<Clip | null> {
       id: d.id,
       time: d.frame_time_s,
       birdConf: d.bird_conf,
-      species: d.species && { name: d.species.name_nl, conf: d.species_conf ?? 0 },
+      species: d.species && { ...toInfo(d.species), conf: d.species_conf ?? 0 },
     })),
   };
 }
@@ -200,17 +208,15 @@ export async function getClip(id: string): Promise<Clip | null> {
 /** Species that were seen at least once, most clips first. */
 export async function getSpecies() {
   const supabase = await db();
-  type Row = {
+  type Row = SpeciesRow & {
     id: number;
-    name_nl: string;
-    scientific_name: string;
     total: { count: number }[];
     latest: { clips: { recorded_at: string } }[];
   };
   const { data, error } = await supabase
     .from("species")
     .select(
-      "id, name_nl, scientific_name, total:clip_species(count), " +
+      "id, name_nl, name_en, scientific_name, total:clip_species(count), " +
         "latest:clip_species(clips(recorded_at))",
     )
     .order("clips(recorded_at)", { referencedTable: "latest", ascending: false })
@@ -220,8 +226,7 @@ export async function getSpecies() {
   return (data ?? [])
     .map((s) => ({
       id: s.id,
-      name: s.name_nl,
-      scientificName: s.scientific_name,
+      ...toInfo(s),
       clipCount: s.total[0]?.count ?? 0,
       lastSeenAt: s.latest[0]?.clips.recorded_at ?? null,
     }))
