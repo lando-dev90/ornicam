@@ -1,8 +1,6 @@
 """Find birds in frames with YOLO."""
 
-import hashlib
 import os
-import urllib.request
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -12,6 +10,7 @@ from PIL import Image
 
 from birdcam.config import MODELS_DIR, Settings
 from birdcam.frames import Frame
+from birdcam.weights import fetch
 
 # The small model finds clearly more birds than nano on our own clips.
 MODEL = "yolo26s"
@@ -45,23 +44,9 @@ def judge(detections: Sequence[Detection], settings: Settings) -> Verdict:
     )
 
 
-def model_file() -> Path:
-    """Download the weights once. The checksum matters: .pt files can run code."""
-    path = MODELS_DIR / f"{MODEL}.pt"
-    if not path.exists():
-        MODELS_DIR.mkdir(exist_ok=True)
-        partial = path.with_suffix(".part")
-        urllib.request.urlretrieve(MODEL_URL, partial)
-        partial.replace(path)
-    if hashlib.sha256(path.read_bytes()).hexdigest() != MODEL_SHA256:
-        path.unlink()
-        raise RuntimeError("The YOLO weights have an unexpected checksum.")
-    return path
-
-
 class BirdDetector:
     def __init__(self, settings: Settings):
-        path = model_file()
+        path = fetch(MODEL_URL, f"{MODEL}.pt", MODEL_SHA256)
         # Keep ultralytics' own settings file out of the home folder.
         os.environ.setdefault("YOLO_CONFIG_DIR", str(MODELS_DIR))
         from ultralytics import YOLO
@@ -92,19 +77,23 @@ class BirdDetector:
         return found
 
 
-def save_crop(detection: Detection, dest: Path) -> None:
+def crop(detection: Detection) -> Image.Image:
     """Cut out the bird with some space around it."""
     with Image.open(detection.frame.path) as image:
         x1, y1, x2, y2 = detection.bbox
         dx, dy = (x2 - x1) * CROP_MARGIN, (y2 - y1) * CROP_MARGIN
-        image.crop(
+        return image.crop(
             (
                 int(max(0.0, x1 - dx) * image.width),
                 int(max(0.0, y1 - dy) * image.height),
                 int(min(1.0, x2 + dx) * image.width),
                 int(min(1.0, y2 + dy) * image.height),
             )
-        ).save(dest, quality=90)
+        )
+
+
+def save_crop(detection: Detection, dest: Path) -> None:
+    crop(detection).save(dest, quality=90)
 
 
 def save_thumbnail(detection: Detection, dest: Path) -> None:

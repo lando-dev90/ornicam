@@ -1,6 +1,7 @@
 """Supabase access through its REST API."""
 
 import asyncio
+from dataclasses import asdict
 from datetime import UTC, datetime
 from typing import Any
 
@@ -8,6 +9,7 @@ import aiohttp
 
 from birdcam.config import Config
 from birdcam.sources.base import ClipRef
+from birdcam.species import Species
 
 ATTEMPTS = 3
 Row = dict[str, Any]
@@ -146,4 +148,43 @@ class Database:
         if rows:
             await self._request(
                 "POST", "detections", {}, [{"clip_id": clip_id} | row for row in rows]
+            )
+
+    async def accepted_clips(self, account_id: str) -> list[Row]:
+        # Supabase returns at most 1000 rows per request.
+        rows: list[Row] = []
+        while True:
+            page = await self._request(
+                "GET",
+                "clips",
+                {
+                    "account_id": f"eq.{account_id}",
+                    "status": "eq.accepted",
+                    "id": f"gt.{rows[-1]['id'] if rows else 0}",
+                    "order": "id.asc",
+                    "limit": "1000",
+                    "select": "id,video_key,model_versions",
+                },
+            )
+            if not page:
+                return rows
+            rows += page
+
+    # Species
+
+    async def sync_species(self, species: list[Species]) -> dict[str, int]:
+        """Add or update the species list. Returns the id per scientific name."""
+        rows = await self._request(
+            "POST",
+            "species",
+            {"on_conflict": "scientific_name"},
+            [asdict(s) for s in species],
+        )
+        return {row["scientific_name"]: row["id"] for row in rows}
+
+    async def replace_clip_species(self, clip_id: int, rows: list[Row]) -> None:
+        await self._request("DELETE", "clip_species", {"clip_id": f"eq.{clip_id}"})
+        if rows:
+            await self._request(
+                "POST", "clip_species", {}, [{"clip_id": clip_id} | row for row in rows]
             )

@@ -11,15 +11,16 @@ Last updated: 22 December 2026.
 | 0. Blink spike | Works on GitHub Actions. Open: confirm at least a day later (after 23 December 2026, 14:30) that runs still work without a new 2FA code. The scheduled ingest runs prove this too. |
 | 1. Setup | Done |
 | 2. Ingest and bird detection | Done, runs every 2 hours |
-| 3. Species | **Next**, not started |
-| 4. Web app | Only a Dutch placeholder page, not deployed |
+| 3. Species | Built and run on the 17 stored clips. Open: the owner checks the result, and a first run on GitHub Actions |
+| 4. Web app | **Next**. Only a Dutch placeholder page, not deployed |
 | 5. Hardening | Not started, so `daily.yml` and `health.py` don't exist yet |
 
 ## Next steps
 
 1. Close phase 0: check that ingest runs from 23 December or later succeeded (`gh run list --workflow ingest.yml`). Then remove `spike.yml` and `spike.py`, and their section in the README.
-2. Phase 3, see the plan. The 17 clips already stored need species too, through `reprocess.py`.
-3. The owner fills in the `species` column in `worker/testdata/labels.csv`, with Dutch names such as `roodborst` and `koolmees`. This is needed to check the results of phase 3.
+2. Close phase 3: run ingest on GitHub Actions with the new code, then `reprocess.py` for clips stored by older code.
+3. The owner fills in the `species` column in `worker/testdata/labels.csv`, with Dutch names such as `roodborst` and `koolmees`. Then `evaluate.py` can report species accuracy.
+4. Phase 4, see the plan.
 
 To do by the owner: create a $1 budget alert at Cloudflare (see the README).
 
@@ -38,7 +39,11 @@ To do by the owner: create a $1 budget alert at Cloudflare (see the README).
 - **Detection:** `yolo26s` at 640 px found 17 of 19 birds, with 0 false alarms on 8 clips without birds. Nano found 16. An input of 1280 px was much worse.
 - **Missed birds:** `20261221-155600` (robin, too close and cut off) and `20261222-085023` (great tit, in view for under a second).
 - **Person filter:** YOLO often labels a close-up bird as a person, so rejecting clips with a "person" would drop real birds.
-- **Species seen so far:** robin and great tit, judged by eye from a few frames.
+- **Species seen so far:** 13 stored clips with a robin and 4 with a great tit. The main species matches what the crops show for all 17, judged by eye and not yet by the owner.
+- **Known species mistake:** `20261222-081916` also lists a blue tit, from 2 of its 9 crops. It only shows a great tit.
+- **Purple light at dusk and dawn** makes robins look like tropical birds. That causes unknown crops and names under "Not on our list", but no clip lost its species.
+- **Preprocessing:** padding, squashing or colour-correcting the crops was not better than WingCLIP's own preprocessing (177 crops, each variant had 1 or more wrong clips).
+- **Outside the list:** with the true species removed from the list, a margin of 0.05 catches 147 of 177 crops. It wrongly rejects 13 of 177 when the species is on the list.
 
 ## Decisions
 

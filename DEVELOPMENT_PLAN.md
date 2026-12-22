@@ -153,6 +153,7 @@ Worker secrets live in GitHub Actions Secrets, web variables in Vercel. Nothing 
 | `MIN_BIRD_FRAMES` | `2` | frames with a bird needed to keep a clip |
 | `SPECIES_MIN_CONF` | `0.40` | below this the species is unknown |
 | `SOFTMAX_TEMP` | `0.01` | temperature for species scores, see 9.4 |
+| `OUTSIDE_MARGIN` | `0.05` | cosine lead at which a species outside the list wins, see 9.4 |
 | `LOOKBACK_HOURS` | `24` | overlap when listing, for late uploads and skipped runs |
 | `INITIAL_LOOKBACK_DAYS` | `7` | how far back the first run goes |
 | `TIME_BUDGET_MIN` | `12` | start no new clips after this many minutes |
@@ -324,7 +325,7 @@ Matkop and glanskop look nearly identical. Expect mistakes between them.
 
 - Cache weights and Python packages with `actions/cache`. Use the CPU build of PyTorch.
 - Pin WingCLIP to an exact Hugging Face revision. It is a small one-person project and may change or disappear.
-- `classify.py` loads WingCLIP and BioCLIP 2 through one interface.
+- `classify.py` has one interface for the image model (`Embedder`). Only WingCLIP is built; add BioCLIP 2 when there are enough labels to compare them.
 - Record model and species-list versions in `clips.model_versions`.
 - `reprocess.py` classifies accepted clips again from R2, without contacting Blink.
 - List licences in the README: `ultralytics` AGPL-3.0, WingCLIP CC BY-NC 4.0, BioCLIP 2 MIT.

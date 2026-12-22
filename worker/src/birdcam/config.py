@@ -11,6 +11,7 @@ from dotenv import load_dotenv
 REPO_ROOT = Path(__file__).resolve().parents[3]
 TESTDATA_DIR = REPO_ROOT / "worker" / "testdata"
 MODELS_DIR = REPO_ROOT / "worker" / "models"
+SPECIES_FILE = REPO_ROOT / "worker" / "data" / "species_be.yaml"
 
 
 class ConfigError(Exception):
@@ -92,6 +93,9 @@ class Settings:
     yolo_size: int = 640
     bird_conf: float = 0.35
     min_bird_frames: int = 2
+    species_min_conf: float = 0.40
+    softmax_temp: float = 0.01
+    outside_margin: float = 0.05  # cosine lead that makes a bird "not on our list"
     lookback_hours: float = 24
     initial_lookback_days: float = 7
     time_budget_min: float = 12

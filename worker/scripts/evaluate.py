@@ -1,6 +1,8 @@
-"""Measure bird detection against testdata/labels.csv.
+"""Measure bird detection and species against testdata/labels.csv.
 
 Run locally: uv run scripts/evaluate.py
+The species column has Dutch names from data/species_be.yaml. Rows without one only
+count for detection.
 """
 
 import csv
@@ -8,9 +10,11 @@ import sys
 import tempfile
 from pathlib import Path
 
+from birdcam.classify import SpeciesClassifier
 from birdcam.config import TESTDATA_DIR, load_settings
 from birdcam.detect import BirdDetector, judge
 from birdcam.frames import extract_frames
+from birdcam.main import name_birds
 
 
 def main() -> None:
@@ -22,6 +26,9 @@ def main() -> None:
 
     settings = load_settings()
     detector = BirdDetector(settings)
+    classifier = SpeciesClassifier(settings)
+    dutch = {s.scientific_name: s.name_nl for s in classifier.species}
+    named = right = unknown = 0
     found = missed = false_alarms = correct_rejects = 0
     for row in rows:
         path = TESTDATA_DIR / row["file"]
@@ -32,7 +39,25 @@ def main() -> None:
             images = extract_frames(
                 path, Path(folder), settings.max_frames, settings.max_fps
             )
-            verdict = judge(detector.detect(images), settings)
+            detections = detector.detect(images)
+            verdict = judge(detections, settings)
+            seen = (
+                name_birds(detections, classifier, settings).species.seen
+                if verdict.has_bird
+                else []
+            )
+        names = [dutch[s.scientific_name] for s in seen]
+        label = (row["species"] or "").strip()
+        if verdict.has_bird:
+            print(f"{row['file']}: {', '.join(names) or 'unknown'}")
+        if verdict.has_bird and label:
+            named += 1
+            if not names:
+                unknown += 1
+            elif names[0].lower() == label.lower():
+                right += 1
+            else:
+                print(f"wrong species: {row['file']} is {label}, not {names[0]}")
         expected = row["has_bird"] == "yes"
         if expected and verdict.has_bird:
             found += 1
@@ -51,6 +76,10 @@ def main() -> None:
     if found:
         print(f"recall {found / (found + missed):.0%}", end=", ")
         print(f"precision {found / (found + false_alarms):.0%}")
+    if named:
+        print(f"main species:    {right} of {named} right, {unknown} unknown")
+    else:
+        print("main species:    no labels yet")
 
 
 if __name__ == "__main__":

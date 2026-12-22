@@ -1,4 +1,4 @@
-"""Fetch new clips for all accounts and keep the ones with a bird.
+"""Fetch new clips for all accounts and keep and name the birds.
 
 Output only has counts and error types, because GitHub Actions logs are public.
 """
@@ -9,15 +9,18 @@ import logging
 import sys
 import tempfile
 import time
+from collections import Counter
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any, Protocol
 
 import aiohttp
+from PIL.Image import Image
 
 from birdcam import frames
 from birdcam.auth_state import BlinkAuthError, login_with_saved_state
+from birdcam.classify import CropResult, SpeciesClassifier
 from birdcam.config import (
     Config,
     ConfigError,
@@ -31,13 +34,16 @@ from birdcam.detect import (
     BirdDetector,
     Detection,
     Verdict,
+    crop,
     judge,
     save_crop,
     save_thumbnail,
 )
 from birdcam.sources.base import ClipRef, ClipSource, SourceError
 from birdcam.sources.blink_cloud import CloudClipSource
+from birdcam.species import Species
 from birdcam.storage_r2 import R2Storage, StorageError
+from birdcam.vote import ClipSpecies, vote
 
 DOWNLOAD_DELAY_S = 1
 # This many failed downloads in a row means Blink is the problem, not the clips.
@@ -48,6 +54,13 @@ class Detector(Protocol):
     version: str
 
     def detect(self, frames: list[frames.Frame]) -> list[Detection]: ...
+
+
+class Classifier(Protocol):
+    versions: dict[str, str]
+    species: list[Species]
+
+    def classify(self, crops: list[Image]) -> list[CropResult]: ...
 
 
 class Storage(Protocol):
@@ -62,6 +75,8 @@ class Report:
     rejected: int = 0
     failed: int = 0
     waiting: int = 0
+    species: Counter[str] = field(default_factory=Counter)  # clips per species
+    outside: Counter[str] = field(default_factory=Counter)  # not on our list
     problems: list[str] = field(default_factory=list)
 
 
@@ -86,6 +101,61 @@ def clip_from_row(row: Row) -> ClipRef:
     )
 
 
+@dataclass(frozen=True)
+class Birds:
+    """The birds in one clip and what they were recognised as."""
+
+    detections: list[Detection]
+    crops: list[CropResult]
+    species: ClipSpecies
+
+
+def name_birds(
+    found: list[Detection], classifier: Classifier, settings: Settings
+) -> Birds:
+    birds = [d for d in found if d.conf >= settings.bird_conf]
+    crops = classifier.classify([crop(d) for d in birds])
+    return Birds(birds, crops, vote(crops, classifier.species, settings))
+
+
+async def save_birds(
+    db: Database, clip_id: int, birds: Birds, species_ids: dict[str, int]
+) -> Row:
+    """Save detections and species. Returns the values for the clip itself."""
+    await db.replace_detections(
+        clip_id,
+        [
+            {
+                "frame_index": d.frame.index,
+                "frame_time_s": d.frame.time_s,
+                "bbox": d.bbox,
+                "bird_conf": d.conf,
+                "species_id": species_ids[c.species] if c.species else None,
+                "species_conf": c.conf if c.species else None,
+            }
+            for d, c in zip(birds.detections, birds.crops, strict=True)
+        ],
+    )
+    seen = birds.species.seen
+    await db.replace_clip_species(
+        clip_id,
+        [
+            {
+                "species_id": species_ids[s.scientific_name],
+                "conf": s.conf,
+                "crop_count": s.crop_count,
+            }
+            for s in seen
+        ],
+    )
+    return {
+        "species_id": species_ids[seen[0].scientific_name] if seen else None,
+        "species_conf": seen[0].conf if seen else None,
+        "species_top3": birds.species.top3,
+        "embedding": birds.species.embedding,
+    }
+
+
 class Worker:
     """Processes the clips of one account."""
 
@@ -95,6 +165,7 @@ class Worker:
         db: Database,
         source: ClipSource,
         detector: Detector,
+        classifier: Classifier,
         storage: Storage | None,
         settings: Settings,
         deadline: float,
@@ -103,15 +174,18 @@ class Worker:
         self.db = db
         self.source = source
         self.detector = detector
+        self.classifier = classifier
         self.storage = storage
         self.settings = settings
         self.deadline = deadline
         self.report = Report(account_id)
+        self.species_ids: dict[str, int] = {}
 
     async def run(self, options: Options) -> None:
         if options.dry_run:
             await self._dry_run(options)
             return
+        self.species_ids = await self.db.sync_species(self.classifier.species)
         await self._queue_new(options.since)
         rows = await self.db.open_clips(self.account_id, self.settings.max_attempts)
         self.report.waiting = len(rows)
@@ -168,7 +242,7 @@ class Worker:
 
     async def _analyse(
         self, clip: ClipRef, folder: Path
-    ) -> tuple[Path, list[Detection], Verdict]:
+    ) -> tuple[Path, Verdict, Birds | None]:
         video = folder / "clip.mp4"
         await self.source.download(clip, video)
         await asyncio.sleep(DOWNLOAD_DELAY_S)
@@ -180,15 +254,30 @@ class Worker:
             self.settings.max_fps,
         )
         found = await asyncio.to_thread(self.detector.detect, images)
-        return video, found, judge(found, self.settings)
+        verdict = judge(found, self.settings)
+        if not verdict.has_bird:
+            return video, verdict, None
+        birds = await asyncio.to_thread(
+            name_birds, found, self.classifier, self.settings
+        )
+        return video, verdict, birds
+
+    def _count(self, birds: Birds | None) -> None:
+        if birds is None:
+            self.report.rejected += 1
+            return
+        self.report.accepted += 1
+        seen = [s.scientific_name for s in birds.species.seen]
+        self.report.species.update(seen or ["unknown"])
+        self.report.outside.update(birds.species.outside)
 
     async def _process(self, row: Row) -> None:
         clip = clip_from_row(row)
         with tempfile.TemporaryDirectory() as name:
             folder = Path(name)
-            video, found, verdict = await self._analyse(clip, folder)
+            video, verdict, birds = await self._analyse(clip, folder)
             values: dict[str, Any] = {
-                "status": "accepted" if verdict.has_bird else "rejected_no_bird",
+                "status": "accepted" if birds else "rejected_no_bird",
                 "duration_s": frames.duration(video),
                 "bird_frame_count": verdict.bird_frames,
                 "max_bird_conf": verdict.max_conf,
@@ -196,29 +285,15 @@ class Worker:
                 "processed_at": datetime.now(UTC).isoformat(),
                 "error": None,
             }
-            if verdict.has_bird:
-                birds = [d for d in found if d.conf >= self.settings.bird_conf]
+            if birds:
+                values["model_versions"] |= self.classifier.versions
                 values |= await asyncio.to_thread(
-                    self._publish, clip, video, birds, folder
+                    self._publish, clip, video, birds.detections, folder
                 )
-                await self.db.replace_detections(
-                    row["id"],
-                    [
-                        {
-                            "frame_index": d.frame.index,
-                            "frame_time_s": d.frame.time_s,
-                            "bbox": d.bbox,
-                            "bird_conf": d.conf,
-                        }
-                        for d in birds
-                    ],
-                )
+                values |= await save_birds(self.db, row["id"], birds, self.species_ids)
             # Last, so a clip only becomes visible when everything is in place.
             await self.db.update_clip(row["id"], **values)
-        if verdict.has_bird:
-            self.report.accepted += 1
-        else:
-            self.report.rejected += 1
+        self._count(birds)
 
     def _publish(
         self, clip: ClipRef, video: Path, birds: list[Detection], folder: Path
@@ -250,20 +325,18 @@ class Worker:
                 break
             try:
                 with tempfile.TemporaryDirectory() as name:
-                    _, _, verdict = await self._analyse(clip, Path(name))
+                    _, _, birds = await self._analyse(clip, Path(name))
             except (SourceError, frames.VideoError):
                 self.report.failed += 1
                 continue
-            if verdict.has_bird:
-                self.report.accepted += 1
-            else:
-                self.report.rejected += 1
+            self._count(birds)
 
 
 async def run_account(
     config: Config,
     account_id: str,
     detector: Detector,
+    classifier: Classifier,
     storage: Storage | None,
     settings: Settings,
     options: Options,
@@ -280,6 +353,7 @@ async def run_account(
                 db,
                 CloudClipSource(blink),
                 detector,
+                classifier,
                 storage,
                 settings,
                 deadline,
@@ -321,6 +395,11 @@ def summary(reports: list[Report], seconds: float, dry_run: bool) -> str:
             f"| {r.account} | {r.new} | {r.accepted} | {r.rejected} "
             f"| {r.failed} | {r.waiting} |"
         )
+    for r in reports:
+        for title, names in (("Species", r.species), ("Not on our list", r.outside)):
+            if names:
+                text = ", ".join(f"{name} {n}" for name, n in names.most_common())
+                lines += ["", f"{title} ({r.account}): {text}"]
     problems = [f"- **{r.account}:** {p}" for r in reports for p in r.problems]
     return "\n".join(lines + ([""] + problems if problems else [])) + "\n"
 
@@ -339,10 +418,13 @@ async def run(args: argparse.Namespace) -> bool:
         None if args.dry_run else R2Storage(load_r2_config(), settings.max_bucket_gb)
     )
     detector = BirdDetector(settings)
+    classifier = SpeciesClassifier(settings)
     options = Options(args.since, args.limit, args.dry_run)
     deadline = start + settings.time_budget_min * 60
     reports = [
-        await run_account(config, name, detector, storage, settings, options, deadline)
+        await run_account(
+            config, name, detector, classifier, storage, settings, options, deadline
+        )
         for name in accounts
     ]
     text = summary(reports, time.monotonic() - start, args.dry_run)

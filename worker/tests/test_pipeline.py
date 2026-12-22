@@ -5,16 +5,19 @@ import time
 from datetime import UTC, datetime
 from pathlib import Path
 
+import numpy as np
 import pytest
 from PIL import Image
 
 from birdcam import main
+from birdcam.classify import CropResult
 from birdcam.config import Settings
 from birdcam.db import DatabaseError
 from birdcam.detect import Detection, judge, save_crop
 from birdcam.frames import Frame, VideoError, duration, extract_frames, without_audio
 from birdcam.main import Options, Worker
 from birdcam.sources.base import ClipRef, SourceError
+from birdcam.species import Species
 from birdcam.storage_r2 import StorageError
 
 SETTINGS = Settings()
@@ -84,6 +87,7 @@ class FakeDb:
         self.account = {"last_synced_at": None}
         self.clips = {}
         self.detections = {}
+        self.clip_species = {}
 
     async def get_account(self, _):
         return self.account
@@ -117,6 +121,12 @@ class FakeDb:
     async def replace_detections(self, clip_id, rows):
         self.detections[clip_id] = rows
 
+    async def sync_species(self, species):
+        return {s.scientific_name: i for i, s in enumerate(species, 1)}
+
+    async def replace_clip_species(self, clip_id, rows):
+        self.clip_species[clip_id] = rows
+
 
 class FakeSource:
     def __init__(self, video, names, broken=()):
@@ -148,6 +158,17 @@ class FakeDetector:
         return []
 
 
+class FakeClassifier:
+    versions = {"species": "fake"}
+    species = [Species("Parus major", "koolmees"), Species("Pica pica", "ekster")]
+
+    def classify(self, crops):
+        return [
+            CropResult("Pica pica", 0.9, np.array([0.1, 0.9]), np.array([0.0, 1.0]))
+            for _ in crops
+        ]
+
+
 class FakeStorage:
     def __init__(self, broken=False):
         self.keys, self.broken = [], broken
@@ -170,6 +191,7 @@ def work(db, source, storage=None, deadline=60.0, **options):
         db,
         source,
         FakeDetector(),
+        FakeClassifier(),
         storage or FakeStorage(),
         SETTINGS,
         time.monotonic() + deadline,
@@ -188,7 +210,11 @@ def test_normal_run_and_second_run(video):
         "clips/home/2026/12/22/bird1.thumb.jpg",
         "clips/home/2026/12/22/bird1.crop.jpg",
     ]
-    assert len(db.detections["bird1"]) == 3
+    assert [d["species_id"] for d in db.detections["bird1"]] == [2, 2, 2]
+    assert db.clip_species["bird1"] == [{"species_id": 2, "conf": 0.9, "crop_count": 3}]
+    assert db.clips["bird1"]["species_id"] == 2
+    assert db.clips["bird1"]["model_versions"] == {"yolo": "fake", "species": "fake"}
+    assert report.species == {"Pica pica": 1}
     assert "video_key" not in db.clips["empty1"]
     assert db.account["last_synced_at"] == "2026-12-22T08:02:00+00:00"
 

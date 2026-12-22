@@ -1,0 +1,125 @@
+# Birds the worker can name. scientific_name must match WingCLIP's labels.json.
+# After a change, run scripts/reprocess.py to update the stored clips.
+- name_nl: koolmees
+  scientific_name: Parus major
+  name_en: Great Tit
+- name_nl: pimpelmees
+  scientific_name: Cyanistes caeruleus
+  name_en: Eurasian Blue Tit
+- name_nl: zwarte mees
+  scientific_name: Periparus ater
+  name_en: Coal Tit
+- name_nl: staartmees
+  scientific_name: Aegithalos caudatus
+  name_en: Long-tailed Tit
+- name_nl: kuifmees
+  scientific_name: Lophophanes cristatus
+  name_en: Crested Tit
+- name_nl: matkop
+  scientific_name: Poecile montanus
+  name_en: Willow Tit
+- name_nl: glanskop
+  scientific_name: Poecile palustris
+  name_en: Marsh Tit
+- name_nl: roodborst
+  scientific_name: Erithacus rubecula
+  name_en: European Robin
+- name_nl: merel
+  scientific_name: Turdus merula
+  name_en: Eurasian Blackbird
+- name_nl: zanglijster
+  scientific_name: Turdus philomelos
+  name_en: Song Thrush
+- name_nl: grote lijster
+  scientific_name: Turdus viscivorus
+  name_en: Mistle Thrush
+- name_nl: kramsvogel
+  scientific_name: Turdus pilaris
+  name_en: Fieldfare
+- name_nl: koperwiek
+  scientific_name: Turdus iliacus
+  name_en: Redwing
+- name_nl: vink
+  scientific_name: Fringilla coelebs
+  name_en: Common Chaffinch
+- name_nl: keep
+  scientific_name: Fringilla montifringilla
+  name_en: Brambling
+- name_nl: groenling
+  scientific_name: Chloris chloris
+  name_en: European Greenfinch
+- name_nl: putter
+  scientific_name: Carduelis carduelis
+  name_en: European Goldfinch
+- name_nl: sijs
+  scientific_name: Spinus spinus
+  name_en: Eurasian Siskin
+- name_nl: goudvink
+  scientific_name: Pyrrhula pyrrhula
+  name_en: Eurasian Bullfinch
+- name_nl: huismus
+  scientific_name: Passer domesticus
+  name_en: House Sparrow
+- name_nl: ringmus
+  scientific_name: Passer montanus
+  name_en: Eurasian Tree Sparrow
+- name_nl: heggenmus
+  scientific_name: Prunella modularis
+  name_en: Dunnock
+- name_nl: winterkoning
+  scientific_name: Troglodytes troglodytes
+  name_en: Eurasian Wren
+- name_nl: boomklever
+  scientific_name: Sitta europaea
+  name_en: Eurasian Nuthatch
+- name_nl: boomkruiper
+  scientific_name: Certhia brachydactyla
+  name_en: Short-toed Treecreeper
+- name_nl: grote bonte specht
+  scientific_name: Dendrocopos major
+  name_en: Great Spotted Woodpecker
+- name_nl: groene specht
+  scientific_name: Picus viridis
+  name_en: Eurasian Green Woodpecker
+- name_nl: houtduif
+  scientific_name: Columba palumbus
+  name_en: Common Wood-Pigeon
+- name_nl: Turkse tortel
+  scientific_name: Streptopelia decaocto
+  name_en: Eurasian Collared-Dove
+- name_nl: holenduif
+  scientific_name: Columba oenas
+  name_en: Stock Dove
+- name_nl: kauw
+  scientific_name: Coloeus monedula
+  name_en: Eurasian Jackdaw
+- name_nl: zwarte kraai
+  scientific_name: Corvus corone
+  name_en: Carrion Crow
+- name_nl: ekster
+  scientific_name: Pica pica
+  name_en: Eurasian Magpie
+- name_nl: Vlaamse gaai
+  scientific_name: Garrulus glandarius
+  name_en: Eurasian Jay
+- name_nl: spreeuw
+  scientific_name: Sturnus vulgaris
+  name_en: European Starling
+- name_nl: rietgors
+  scientific_name: Emberiza schoeniclus
+  name_en: Reed Bunting
+- name_nl: geelgors
+  scientific_name: Emberiza citrinella
+  name_en: Yellowhammer
+- name_nl: zwartkop
+  scientific_name: Sylvia atricapilla
+  name_en: Eurasian Blackcap
+- name_nl: tjiftjaf
+  scientific_name: Phylloscopus collybita
+  name_en: Common Chiffchaff
+- name_nl: sperwer
+  scientific_name: Accipiter nisus
+  name_en: Eurasian Sparrowhawk
+- name_nl: halsbandparkiet
+  scientific_name: Psittacula krameri
+  name_en: Rose-ringed Parakeet

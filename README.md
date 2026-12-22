@@ -95,6 +95,22 @@ A clip that fails is tried 3 times and then stays on status `error`. To try agai
 
 The thresholds were chosen on these same clips, so expect somewhat lower results on new ones. Larger input finds fewer birds, because they sit very close to the camera.
 
+## Species
+
+WingCLIP compares each bird with the species in `worker/data/species_be.yaml`. A species counts when at least 2 frames agree on it; otherwise the clip is unknown. The run summary lists birds that match a species outside the list much better. In poor light these are often wrong guesses (tropical kingfishers), so only add a species that makes sense here.
+
+After a change to the list, the model or the thresholds, name the stored clips again:
+
+```sh
+cd worker
+uv run scripts/reprocess.py        # clips with an older model or list
+uv run scripts/reprocess.py --all  # everything, needed after changing a threshold
+```
+
+It reads the videos from R2 and doesn't need Blink. The 17 clips of 22 December 2026 took about 30 seconds.
+
+`evaluate.py` also reports how often the main species is right, for clips with a Dutch name in the `species` column of `labels.csv`.
+
 ## Phase 0 check
 
 ```sh
@@ -108,6 +124,8 @@ Logs in, counts the clips of the last 24 hours and downloads one to a temporary 
 | Part | Licence |
 |---|---|
 | `ultralytics` and its YOLO weights | AGPL-3.0 |
+| WingCLIP 0.3 weights | CC BY-NC 4.0 (non-commercial) |
+| `timm` | Apache-2.0 |
 | `blinkpy` | MIT |
 
 ## Development

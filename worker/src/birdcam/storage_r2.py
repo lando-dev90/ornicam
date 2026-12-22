@@ -13,7 +13,7 @@ CONTENT_TYPES = {".mp4": "video/mp4", ".jpg": "image/jpeg"}
 
 
 class StorageError(Exception):
-    """R2 refused an upload or could not be reached."""
+    """R2 refused a request or could not be reached."""
 
 
 class R2Storage:
@@ -70,3 +70,11 @@ class R2Storage:
         except (Boto3Error, BotoCoreError, ClientError) as error:
             raise StorageError(f"Upload to R2 failed: {type(error).__name__}") from None
         self._used_bytes += size
+
+    def download(self, key: str, dest: Path) -> None:
+        try:
+            self._client.download_file(self._bucket, key, str(dest))
+        except (Boto3Error, BotoCoreError, ClientError) as error:
+            raise StorageError(
+                f"Download from R2 failed: {type(error).__name__}"
+            ) from None
