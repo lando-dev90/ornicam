@@ -1,0 +1,28 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Camera footage and model weights
+worker/testdata/
+worker/models/
+*.mp4
+*.pt
+*.onnx
+
+# Python
+__pycache__/
+*.egg-info/
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Web
+node_modules/
+.next/
+.vercel/
+
+# Local
+.DS_Store
+.claude/settings.local.json
