@@ -10,7 +10,7 @@ import {
   PAGE_SIZE,
   UNKNOWN,
 } from "@/lib/data";
-import { describeDay } from "@/lib/day-summary";
+import { describeDay, TODAY_TITLE } from "@/lib/day-summary";
 import { capitalize, daysAgo, formatDay, formatRecentMoment, isRecent, plural } from "@/lib/format";
 import { Branch } from "./branch";
 import { Message, Nest, Waiting } from "./ui/message";
@@ -157,7 +157,7 @@ function Intro({
   lastDay: Awaited<ReturnType<typeof getLastDay>>;
 }) {
   if (page > 1) return <h1>Oudere bezoeken</h1>;
-  if (!lastDay?.visits.length) return <h1>Vandaag aan de voederplank</h1>;
+  if (!lastDay?.visits.length) return <h1>{TODAY_TITLE}</h1>;
   const { title, intro } = describeDay(lastDay.day, lastDay.visits);
   return (
     <>

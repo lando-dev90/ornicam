@@ -4,6 +4,8 @@ import { sunTimes } from "./sun";
 
 const MINUTE = 60_000;
 
+export const TODAY_TITLE = "Vandaag in 't voederhuisje";
+
 /** "24 minuten voor zonsopkomst" */
 export function comparedWithSunrise(moment: Date, sunrise: Date): string {
   const minutes = Math.round((moment.getTime() - sunrise.getTime()) / MINUTE);
@@ -24,7 +26,7 @@ export function describeDay(day: string, visits: Visit[]): { title: string; intr
   const isToday = daysAgo(day) <= 0;
   const when = daysAgo(day) === 1 ? "Gisteren" : `Op ${formatDay(day)}`;
   const lead = isToday ? "" : `Vandaag kwam er nog geen vogel langs. ${when}: `;
-  const title = isToday ? "Vandaag aan de voederplank" : "De laatste vogels aan de voederplank";
+  const title = isToday ? TODAY_TITLE : "De laatste vogels in 't voederhuisje";
 
   if (visits.length === 1) {
     return { title, intro: `${lead}1 bezoek, van een ${main?.name ?? "onbekende vogel"}, ${moment}.` };

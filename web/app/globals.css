@@ -426,6 +426,14 @@ main {
   border-radius: var(--radius-control);
 }
 
+/* The browser's own arrow sits against the border. */
+.filters select {
+  padding-right: 38px;
+  text-overflow: ellipsis;
+  appearance: none;
+  background: var(--card) url("/icons/chevron.svg") right 14px center no-repeat;
+}
+
 .clear {
   display: inline-flex;
   order: -1;
