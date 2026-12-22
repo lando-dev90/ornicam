@@ -17,8 +17,10 @@ class StorageError(Exception):
 
 
 class R2Storage:
-    def __init__(self, config: R2Config):
+    def __init__(self, config: R2Config, max_gb: float):
         self._bucket = config.bucket
+        self._max_bytes = int(max_gb * 1e9)
+        self._used_bytes: int | None = None
         self._client = boto3.client(
             "s3",
             endpoint_url=f"https://{config.account_id}.r2.cloudflarestorage.com",
@@ -28,7 +30,33 @@ class R2Storage:
             config=BotoConfig(retries={"max_attempts": 4, "mode": "standard"}),
         )
 
+    def used_bytes(self) -> int:
+        """Return the size of everything in the bucket."""
+        try:
+            pages = self._client.get_paginator("list_objects_v2").paginate(
+                Bucket=self._bucket
+            )
+            return sum(
+                item["Size"] for page in pages for item in page.get("Contents", [])
+            )
+        except (BotoCoreError, ClientError) as error:
+            raise StorageError(
+                f"Could not read the bucket size: {type(error).__name__}"
+            ) from None
+
     def upload(self, path: Path, key: str) -> None:
+        """Upload a file, unless that could take the bucket out of the free tier.
+
+        Cloudflare has no spending limit for R2, so this is the limit.
+        """
+        if self._used_bytes is None:
+            self._used_bytes = self.used_bytes()
+        size = path.stat().st_size
+        if self._used_bytes + size > self._max_bytes:
+            raise StorageError(
+                f"The bucket is at its limit of {self._max_bytes / 1e9:g} GB. "
+                "Nothing was uploaded."
+            )
         try:
             self._client.upload_file(
                 str(path),
@@ -41,3 +69,4 @@ class R2Storage:
             )
         except (Boto3Error, BotoCoreError, ClientError) as error:
             raise StorageError(f"Upload to R2 failed: {type(error).__name__}") from None
+        self._used_bytes += size

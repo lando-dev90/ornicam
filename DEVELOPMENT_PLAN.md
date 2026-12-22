@@ -156,6 +156,7 @@ Worker secrets live in GitHub Actions Secrets, web variables in Vercel. Nothing 
 | `INITIAL_LOOKBACK_DAYS` | `7` | how far back the first run goes |
 | `TIME_BUDGET_MIN` | `12` | start no new clips after this many minutes |
 | `MAX_ATTEMPTS` | `3` | tries per clip before it stays on `error` |
+| `MAX_BUCKET_GB` | `8` | the worker uploads nothing above this size |
 | `STALE_DAYS` | `3` | warn when no new clip has arrived for this long |
 
 All values are starting points. Tune them as real clips come in.
@@ -275,7 +276,7 @@ Supabase pauses free projects after a week of inactivity. The cron writes keep t
 - Paths: `clips/{account_id}/{yyyy}/{mm}/{dd}/{blink_media_id}.mp4`, plus `.thumb.jpg` and `.crop.jpg`.
 - Upload with `boto3` to `https://{R2_ACCOUNT_ID}.r2.cloudflarestorage.com` and set the correct `Content-Type`.
 - Only accepted clips are uploaded. Rejected clips leave a database row and no files.
-- The free tier is 10 GB and Cloudflare bills above it without a hard cap. The daily check warns above 8 GB.
+- The free tier is 10 GB and Cloudflare bills above it without a hard cap. The worker therefore refuses to upload above `MAX_BUCKET_GB` (8). Clips stay `pending` until there is room. The daily check warns above 7 GB.
 
 ## 9. Processing pipeline
 
@@ -341,7 +342,7 @@ Runs `python -m birdcam.health` once a day and fails, so GitHub sends a mail, wh
 
 - an account needs a new login;
 - there has been no new clip for `STALE_DAYS`. Blink can return an empty list without an error, so a green ingest run proves nothing;
-- the bucket is above 8 GB.
+- the bucket is above 7 GB.
 
 ### `ci.yml`
 
@@ -448,4 +449,4 @@ Not part of the phases above. No fixed order.
 | Birds missed by YOLO | Clip not saved | Check the Blink app now and then, tune, backlog item for rejected clips |
 | Wrong species | Wrong label | Limited list, unknown below threshold, reprocess later |
 | Schedule disabled or Supabase paused | Ingest stops | README steps; `/status` shows the last run |
-| R2 above 10 GB | Small costs | Daily warning at 8 GB |
+| R2 above 10 GB | Small costs | Worker stops uploading at 8 GB, daily warning at 7 GB, budget alert at Cloudflare |

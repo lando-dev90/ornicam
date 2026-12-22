@@ -96,6 +96,7 @@ class Settings:
     initial_lookback_days: float = 7
     time_budget_min: float = 12
     max_attempts: int = 3
+    max_bucket_gb: float = 8  # R2 is free up to 10 GB
 
 
 def load_settings() -> Settings:

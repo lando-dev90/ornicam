@@ -335,7 +335,9 @@ async def run(args: argparse.Namespace) -> bool:
     config = load_config()
     settings = load_settings()
     accounts = config.select(args.account or None)
-    storage = None if args.dry_run else R2Storage(load_r2_config())
+    storage = (
+        None if args.dry_run else R2Storage(load_r2_config(), settings.max_bucket_gb)
+    )
     detector = BirdDetector(settings)
     options = Options(args.since, args.limit, args.dry_run)
     deadline = start + settings.time_budget_min * 60

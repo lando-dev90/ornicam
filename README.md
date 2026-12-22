@@ -23,6 +23,11 @@ The security advisor reports `account_status` and `clip_status_counts` as "Secur
 2. In the bucket settings, enable the public development URL (`r2.dev`). Everything in this bucket is public.
 3. Create an R2 API token with **Object Read & Write** on this bucket only.
 
+**Costs:** R2 is free up to 10 GB, 1 million writes and 10 million reads per month. Above that, Cloudflare bills automatically and has no spending limit for R2. Two safeguards:
+
+- The worker uploads nothing once the bucket holds 8 GB (`MAX_BUCKET_GB`). The run then fails, so GitHub sends a mail.
+- Set a budget alert at Cloudflare: Manage Account > Billing > Billable Usage > Create budget alert, for example at $1. It only sends a mail and doesn't stop anything.
+
 ### GitHub Actions
 
 Add these as repository secrets:
