@@ -1,6 +1,6 @@
 # Ornicam
 
-A Blink camera at a bird feeder, a worker that finds and names the birds, and a small web app to watch them. Hobby project, see [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the plan and [PROGRESS.md](PROGRESS.md) for the current status.
+A Blink camera at a bird feeder, a worker that finds and names the birds, and a small web app to watch them: https://ornicam.vercel.app. Hobby project, see [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the plan and [PROGRESS.md](PROGRESS.md) for the current status.
 
 ## Setup
 

@@ -12,8 +12,8 @@ Last updated: 22 December 2026.
 | 1. Setup | Done |
 | 2. Ingest and bird detection | Done, runs every 2 hours |
 | 3. Species | Done, runs on GitHub Actions. Open: the owner checks the species, and no new bird has come in on Actions yet |
-| 4. Web app | Built: clips, species and status pages. See the README for the deployment |
-| 5. Hardening | Not started, so `daily.yml` and `health.py` don't exist yet |
+| 4. Web app | Done, live at https://ornicam.vercel.app |
+| 5. Hardening | **Next**, not started, so `daily.yml` and `health.py` don't exist yet |
 
 ## Next steps
 
@@ -29,6 +29,7 @@ To do by the owner: create a $1 budget alert at Cloudflare (see the README).
 - **Supabase:** project `ornicam`, ref `hbbazmvnnonvuqjlksqs`, Frankfurt, free plan. Both migrations are applied. Other projects in the same organisation are unrelated; don't touch them.
 - **R2:** bucket `ornicam`, public through `r2.dev`. The token only reaches this bucket.
 - **GitHub:** all secrets are set, including the five for R2. The local `.env` has the same values, and `web/.env.local` has the publishable key.
+- **Vercel:** project `ornicam` in the personal team, deploys on every push to `main`. The three web variables are set. Preview deployments need a Vercel login, the production site doesn't.
 - **First real run:** 27 clips, 17 accepted, 10 rejected, about 8 MB stored. A second run added no duplicates.
 
 ## Findings
