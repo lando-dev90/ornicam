@@ -14,8 +14,10 @@ Last updated: 22 December 2026.
 | 3. Species | Done, runs on GitHub Actions. Open: the owner checks the species, and no new bird has come in on Actions yet |
 | 4. Web app | Done, live at https://ornicam.vercel.app |
 | 5. Hardening | Built: retries, daily check and README steps. Open: a week of scheduled runs without manual work (until about 29 December 2026) |
+| 6. Look and existing pages | Built, not pushed. Open: the owner checks it locally, including playback on an iPhone |
+| 7 to 11 | Not started. See the plan; 10 and 11 need a decision first |
 
-All five phases are built and live. What is left is waiting for proof over time, and work for the owner.
+Phases 0 to 5 are built and live. What is left there is waiting for proof over time, and work for the owner.
 
 Not proven yet, as of 22 December 2026, 17:15:
 
@@ -24,6 +26,8 @@ Not proven yet, as of 22 December 2026, 17:15:
 - **Species accuracy is not measured,** because the labels are not filled in.
 
 ## Next steps
+
+For the new look: check phase 6 locally, push it, then start phase 7. For the earlier phases:
 
 1. Close phase 0: check that ingest runs from 23 December or later succeeded (`gh run list --workflow ingest.yml`). Then remove `spike.yml` and `spike.py`, and their section in the README.
 2. Check that scheduled runs happen, and that the first new bird on GitHub Actions gets a species.
@@ -57,6 +61,7 @@ To do by the owner:
 - **Species seen so far:** 13 stored clips with a robin and 4 with a great tit. The main species matches what the crops show for all 17, judged by eye and not yet by the owner.
 - **Known species mistake:** `20261222-081916` also lists a blue tit, from 2 of its 9 crops. It only shows a great tit.
 - **Safari on iOS** sends the click of the tap that starts a video after the video has started. The player ignores that click, otherwise the video pauses at once. The owner confirmed playback on an iPhone.
+- **Without JavaScript** Next.js keeps streamed content hidden. A `<noscript>` style in `layout.tsx` shows it, so the filter form works. It depends on the `S:` ids that React gives those parts, so check it after a Next.js upgrade.
 - **Purple light at dusk and dawn** makes robins look like tropical birds. That causes unknown crops and names under "Not on our list", but no clip lost its species.
 - **Preprocessing:** padding, squashing or colour-correcting the crops was not better than WingCLIP's own preprocessing (177 crops, each variant had 1 or more wrong clips).
 - **Outside the list:** with the true species removed from the list, a margin of 0.05 catches 147 of 177 crops. It wrongly rejects 13 of 177 when the species is on the list.
@@ -66,6 +71,7 @@ To do by the owner:
 - Accepted clips are public, although the camera also films a neighbouring house and the garden. The owner accepts this for now and keeps an eye on it.
 - Rejected clips are not saved, only their score (backlog).
 - Clips are bundled into visits by species and time. The app can't tell two birds of the same species apart.
+- No opening animation for now (backlog). The stamp for a new species goes on the visit with the first clip where it was the main species.
 - Search engines are asked not to index the web app.
 - Accuracy is tracked over time and doesn't block a phase, because there is little test data.
 - The worker stops uploading at 8 GB, because Cloudflare has no spending limit for R2.

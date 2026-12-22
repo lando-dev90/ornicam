@@ -118,10 +118,12 @@ The worker is a plain CLI (`python -m birdcam.main`) with configuration from env
 │  │  └─ reprocess.py         # classify stored clips again
 │  ├─ testdata/               # gitignored: own clips + labels.csv
 │  └─ tests/
+├─ design/                    # mock-ups and assets for phases 6 to 11
 ├─ supabase/migrations/
 └─ web/                       # Next.js app
-   ├─ app/
-   └─ lib/                    # all data fetching
+   ├─ app/                    # pages; shared parts in ui/
+   ├─ lib/                    # all data fetching, dates, sun times
+   └─ public/                 # drawings, textures, icons
 ```
 
 ## 5. Configuration and secrets
@@ -369,10 +371,12 @@ Runs `python -m birdcam.health` once a day and fails, so GitHub sends a mail, wh
 
 Next.js App Router with server components and the Supabase client using the publishable key. UI text in Dutch, times in Europe/Brussels.
 
-- `/`: visits, newest first. A visit bundles clips from one camera with the same main species and at most 5 minutes between them (the `visits` view). Shown with thumbnail, time, species and confidence. Filters on species (any species seen in the visit), camera and date. Pagination.
+- `/`: visits, newest first. A visit bundles clips from one camera with the same main species and at most 5 minutes between them (the `visits` view). Shown per day with thumbnail, time, species and confidence. Above the list, the visits of today (or the last day that had some) sit on a branch, by time. Sunrise and sunset are calculated in `web/lib/sun.ts` for Kortrijk. Filters on species (any species seen in the visit), camera and date. Pagination.
 - `/clips/[id]`: plays the whole visit from this clip on, clip after clip, with all species in the clip, top 3, detections.
 - `/species`: clip count per species and last sighting.
 - `/status`: last run and login status per account, clip counts per status.
+
+Fonts and images are served by the app. Bird drawings are in `web/public/birds/`, named after the scientific name; `web/lib/bird-art.ts` lists them and picks a grey shape for the other species.
 
 Search engines are asked not to index the site (`robots` in `web/app/layout.tsx`). Unknown species are shown as "Onbekend". Keep all data fetching in `web/lib/` so a later redesign only touches presentation.
 
@@ -428,7 +432,7 @@ Phases 6 to 11 give the web app its new look and the pages that go with it. The 
 
 ### Phase 6: Look and existing pages
 
-- Tokens, fonts, header, mobile bar and loader.
+- Tokens, fonts, header and mobile bar.
 - Restyle Visits, Visit and Status, and the loading, empty, error and not-found states. Group visits by day and show today's visits on the branch.
 
 ✅ Everything that worked before still works, including playback on an iPhone. The pages match the screens at 1280 and 390 px, work in between and look right with one garden. Only clips and images from R2 come from another domain.
@@ -479,6 +483,7 @@ Not part of the phases above. No fixed order.
 - **Notifications:** send a message when a species is seen for the first time, or again after a long absence.
 - **Season prior:** use the time of year to improve species scores.
 - **Lighter runtime:** run the models through ONNX to avoid installing PyTorch.
+- **Opening animation:** the hatching egg from `design/screens/Laden.html`, once per browser session. Left out of phase 6.
 - **Retention:** remove old clips automatically when R2 fills up.
 
 With the data already stored:

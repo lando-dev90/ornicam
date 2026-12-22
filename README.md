@@ -6,12 +6,12 @@ A Blink camera at a bird feeder, a worker that finds and names the birds, and a 
 
 **Web app** (Dutch, public, no login)
 
-- **Bezoeken:** all visits, newest first, with thumbnail, time, camera, species and confidence. A visit bundles clips from one camera with the same main species and at most 5 minutes between them. It can't tell two birds of the same species apart.
-- **Filters** on species (or unknown), camera and date, 24 visits per page.
+- **Bezoeken:** today's visits as birds on a branch, by time, with sunrise and sunset. Below it all visits per day, newest first, with thumbnail, time, species and confidence. The first visit of a species gets a stamp. A visit bundles clips from one camera with the same main species and at most 5 minutes between them. It can't tell two birds of the same species apart.
+- **Filters** on species (or unknown), date and, with more than one camera, camera. 24 visits per page.
 - **Visit page:** plays all clips of the visit one after another. The controls hide while playing; a click, tap or the space bar pauses. Thumbnails jump to a clip. Per clip: the species seen, the model's top 3 and every detection.
 - **Species names** in Dutch, English and Latin.
 - **Soorten:** number of clips and last sighting per species.
-- **Status:** Blink login, last run, newest clip, and the number of clips with a bird, without a bird, waiting and failed.
+- **Status**, under "Schuurtje" in the menu: Blink login, last run, newest clip, and the number of clips with a bird, without a bird, waiting and failed.
 - Search engines are asked not to index the site.
 
 **Worker** (GitHub Actions, scheduled every 2 hours)
