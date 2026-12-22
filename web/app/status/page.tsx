@@ -1,54 +1,94 @@
 import type { Metadata } from "next";
+import Image from "next/image";
+import { Suspense } from "react";
+import { Waiting } from "@/app/ui/message";
+import { PageShell } from "@/app/ui/page-shell";
 import { getStatus } from "@/lib/data";
-import { formatDateTime } from "@/lib/format";
+import { formatClock, formatMoment, formatRecentDay, dayOf } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Status" };
 
-export default async function StatusPage() {
+type Account = Awaited<ReturnType<typeof getStatus>>[number];
+
+export default function StatusPage() {
+  return (
+    <PageShell active="shed">
+      <Suspense fallback={<Waiting>De status wordt opgehaald.</Waiting>}>
+        <Status />
+      </Suspense>
+    </PageShell>
+  );
+}
+
+function title(accounts: Account[]): string {
+  if (!accounts.length) return "Nog geen camera ingesteld";
+  if (accounts.some((a) => a.needsLogin)) return "Blink vraagt een nieuwe login";
+  if (accounts.some((a) => !a.lastRunAt)) return "Nog niet alles is opgestart";
+  if (accounts.some((a) => !a.lastRunOk)) return "De laatste run is mislukt";
+  return "Alles draait";
+}
+
+async function Status() {
   const accounts = await getStatus();
+  const lastRun = accounts.map((a) => a.lastRunAt ?? "").toSorted().at(-1);
   return (
     <>
-      <h1>Status</h1>
-      {accounts.map((a) => (
-        <section key={a.id}>
-          <h2>{a.name}</h2>
-          <table>
-            <tbody>
-              <tr>
-                <th>Blink-login</th>
-                <td>{a.needsLogin ? "Opnieuw inloggen nodig" : "In orde"}</td>
-              </tr>
-              <tr>
-                <th>Laatste run</th>
-                <td>
-                  {formatDateTime(a.lastRunAt)}
-                  {a.lastRunAt && (a.lastRunOk ? " (gelukt)" : " (mislukt)")}
-                </td>
-              </tr>
-              <tr>
-                <th>Nieuwste clip</th>
-                <td>{formatDateTime(a.newestClipAt)}</td>
-              </tr>
-              <tr>
-                <th>Met vogel</th>
-                <td>{a.counts.accepted}</td>
-              </tr>
-              <tr>
-                <th>Zonder vogel</th>
-                <td>{a.counts.rejected}</td>
-              </tr>
-              <tr>
-                <th>In de wachtrij</th>
-                <td>{a.counts.pending}</td>
-              </tr>
-              <tr>
-                <th>Mislukt</th>
-                <td>{a.counts.error}</td>
-              </tr>
-            </tbody>
-          </table>
-        </section>
-      ))}
+      <div className="intro">
+        <h1>{title(accounts)}</h1>
+        <p>
+          Elke twee uur halen we nieuwe clips op.
+          {lastRun &&
+            ` De laatste keer was ${formatRecentDay(dayOf(lastRun))} om ${formatClock(lastRun)}.`}
+        </p>
+      </div>
+      <div className="accounts">
+        {accounts.map((a) => (
+          <section key={a.id} className="card padded">
+            <h2>
+              <Image src={`/icons/garden-${a.icon}.svg`} alt="" width={36} height={36} />
+              {a.name}
+            </h2>
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Wat</th>
+                  <th scope="col">Stand</th>
+                </tr>
+              </thead>
+              <tbody>
+                <Row label="Blink-login" ok={!a.needsLogin}>
+                  {a.needsLogin ? "Opnieuw inloggen nodig" : "In orde"}
+                </Row>
+                <Row label="Laatste run" ok={a.lastRunAt ? a.lastRunOk : undefined}>
+                  {formatMoment(a.lastRunAt)}
+                  {a.lastRunAt && !a.lastRunOk && " (mislukt)"}
+                </Row>
+                <Row label="Nieuwste clip">{formatMoment(a.newestClipAt)}</Row>
+                <Row label="Met vogel">{a.counts.accepted}</Row>
+                <Row label="Zonder vogel">{a.counts.rejected}</Row>
+                <Row label="In de wachtrij">{a.counts.pending}</Row>
+                <Row label="Mislukt">{a.counts.error}</Row>
+              </tbody>
+            </table>
+          </section>
+        ))}
+      </div>
     </>
+  );
+}
+
+function Row({ label, ok, children }: { label: string; ok?: boolean; children: React.ReactNode }) {
+  return (
+    <tr>
+      <th scope="row">{label}</th>
+      <td>
+        {ok !== undefined && (
+          <svg className={ok ? "mark" : "mark bad"} viewBox="0 0 20 20" aria-hidden="true">
+            <path d={ok ? "M3 11 L8 16 L17 4" : "M4 4 L16 16 M16 4 L4 16"} />
+          </svg>
+        )}
+        {children}
+      </td>
+    </tr>
   );
 }

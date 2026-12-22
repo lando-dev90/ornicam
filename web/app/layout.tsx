@@ -1,6 +1,29 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import localFont from "next/font/local";
 import "./globals.css";
+
+const display = localFont({
+  src: "./fonts/londrina-solid-latin-400-normal.woff2",
+  weight: "400",
+  variable: "--font-londrina",
+});
+
+const body = localFont({
+  src: [
+    { path: "./fonts/alegreya-sans-latin-400-normal.woff2", weight: "400" },
+    { path: "./fonts/alegreya-sans-latin-500-normal.woff2", weight: "500" },
+    { path: "./fonts/alegreya-sans-latin-700-normal.woff2", weight: "700" },
+    { path: "./fonts/alegreya-sans-latin-800-normal.woff2", weight: "800" },
+  ],
+  variable: "--font-alegreya-sans",
+});
+
+const latin = localFont({
+  src: "./fonts/alegreya-latin-500-italic.woff2",
+  weight: "500",
+  style: "italic",
+  variable: "--font-alegreya",
+});
 
 export const metadata: Metadata = {
   title: { default: "Ornicam", template: "%s | Ornicam" },
@@ -11,19 +34,21 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="nl">
+    <html lang="nl" className={`${display.variable} ${body.variable} ${latin.variable}`}>
       <body>
-        <header>
-          <Link href="/" className="logo">
-            Ornicam
-          </Link>
-          <nav>
-            <Link href="/">Bezoeken</Link>
-            <Link href="/species">Soorten</Link>
-            <Link href="/status">Status</Link>
-          </nav>
-        </header>
-        <main>{children}</main>
+        {/* Without JavaScript, content that arrives after the first part stays hidden at the
+            end of the page. Show it there, laid out like <main>. */}
+        <noscript>
+          <style>{`
+            .waiting { display: none }
+            [hidden][id^="S:"] {
+              display: flex !important; flex-direction: column; gap: 30px;
+              max-width: calc(1160px + 2 * var(--side)); margin: -60px auto 72px;
+              padding: 0 var(--side);
+            }
+          `}</style>
+        </noscript>
+        {children}
       </body>
     </html>
   );

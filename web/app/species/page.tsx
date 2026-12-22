@@ -1,41 +1,51 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { OtherNames } from "@/app/species-names";
+import { Suspense } from "react";
+import { Waiting } from "@/app/ui/message";
+import { PageShell } from "@/app/ui/page-shell";
+import { OtherNames } from "@/app/ui/species-names";
 import { getSpecies } from "@/lib/data";
-import { formatDateTime } from "@/lib/format";
+import { capitalize, formatMoment } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Soorten" };
 
-export default async function SpeciesPage() {
-  const species = await getSpecies();
+export default function SpeciesPage() {
   return (
-    <>
+    <PageShell active="species">
       <h1>Soorten</h1>
-      {species.length === 0 ? (
-        <p>Nog geen soorten gezien.</p>
-      ) : (
-        <table>
-          <thead>
-            <tr>
-              <th>Soort</th>
-              <th>Clips</th>
-              <th>Laatst gezien</th>
+      <Suspense fallback={<Waiting>De soorten worden opgehaald.</Waiting>}>
+        <SpeciesTable />
+      </Suspense>
+    </PageShell>
+  );
+}
+
+async function SpeciesTable() {
+  const species = await getSpecies();
+  if (!species.length) return <p>Nog geen soorten gezien.</p>;
+  return (
+    <section className="card padded">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Soort</th>
+            <th scope="col">Clips</th>
+            <th scope="col">Laatst gezien</th>
+          </tr>
+        </thead>
+        <tbody>
+          {species.map((s) => (
+            <tr key={s.id}>
+              <th scope="row">
+                <Link href={`/?species=${s.id}`}>{capitalize(s.name)}</Link>
+                <OtherNames species={[s]} />
+              </th>
+              <td>{s.clipCount}</td>
+              <td>{formatMoment(s.lastSeenAt)}</td>
             </tr>
-          </thead>
-          <tbody>
-            {species.map((s) => (
-              <tr key={s.id}>
-                <td>
-                  <Link href={`/?species=${s.id}`}>{s.name}</Link>
-                  <OtherNames species={[s]} />
-                </td>
-                <td>{s.clipCount}</td>
-                <td>{formatDateTime(s.lastSeenAt)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
-    </>
+          ))}
+        </tbody>
+      </table>
+    </section>
   );
 }

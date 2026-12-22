@@ -1,88 +1,136 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { OtherNames, SpeciesNames } from "@/app/species-names";
-import { type Clip, getVisitClips } from "@/lib/data";
-import { formatDateTime, formatPercent, formatTime } from "@/lib/format";
+import { Suspense } from "react";
+import { Eggs } from "@/app/ui/eggs";
+import { Waiting } from "@/app/ui/message";
+import { PageShell } from "@/app/ui/page-shell";
+import { NamesOrGuess, speciesTitle } from "@/app/ui/species-names";
+import { type Clip, getPreviousVisit, getVisitClips, type Visit } from "@/lib/data";
+import {
+  capitalize,
+  dayOf,
+  formatClock,
+  formatMoment,
+  formatPercent,
+  formatRecentMoment,
+  formatTime,
+} from "@/lib/format";
 import { VisitPlayer } from "./visit-player";
 
 export const metadata: Metadata = { title: "Bezoek" };
 
-export default async function VisitPage({ params }: PageProps<"/clips/[id]">) {
+export default function VisitPage({ params }: PageProps<"/clips/[id]">) {
+  return (
+    <PageShell active="visits" back={{ href: "/", label: "Alle bezoeken" }}>
+      <Suspense fallback={<Waiting>Het bezoek wordt opgehaald.</Waiting>}>
+        <VisitContent params={params} />
+      </Suspense>
+    </PageShell>
+  );
+}
+
+async function VisitContent({ params }: Pick<PageProps<"/clips/[id]">, "params">) {
   const { id } = await params;
   const clips = await getVisitClips(id);
   if (!clips.length) notFound();
+  const previous = await getPreviousVisit(clips[0].recordedAt);
 
   return (
-    <>
-      <p>
-        <Link href="/">← Alle bezoeken</Link>
-      </p>
-      <VisitPlayer
-        key={id}
-        start={clips.findIndex((clip) => clip.id === Number(id))}
-        clips={clips.map((clip) => ({
-          id: clip.id,
-          videoUrl: clip.videoUrl,
-          thumbUrl: clip.thumbUrl,
-          time: formatTime(clip.recordedAt),
-          heading: <Heading clip={clip} />,
-          details: <Details clip={clip} />,
-        }))}
-      />
-    </>
+    <VisitPlayer
+      key={id}
+      start={clips.findIndex((clip) => clip.id === Number(id))}
+      clips={clips.map((clip) => ({
+        id: clip.id,
+        videoUrl: clip.videoUrl,
+        thumbUrl: clip.thumbUrl,
+        time: formatTime(clip.recordedAt),
+        clock: formatClock(clip.recordedAt),
+        heading: <Heading clip={clip} clipCount={clips.length} />,
+        guesses: <Guesses clip={clip} />,
+        detections: <Detections clip={clip} />,
+      }))}
+    >
+      {previous && <PreviousVisit visit={previous} sameDayAs={clips[0].recordedAt} />}
+    </VisitPlayer>
   );
 }
 
-function Heading({ clip }: { clip: Clip }) {
+function Heading({ clip, clipCount }: { clip: Clip; clipCount: number }) {
   return (
-    <>
-      <h1>
-        <SpeciesNames species={clip.species} />
-      </h1>
-      <OtherNames species={clip.species} />
+    <div className="visit-heading">
+      <h1>{speciesTitle(clip.species)}</h1>
       <p>
-        {formatDateTime(clip.recordedAt)} · {clip.camera}
+        <NamesOrGuess clip={clip} />
       </p>
-    </>
+      <div className="visit-meta">
+        <span>{formatMoment(clip.recordedAt)}</span>
+        <span>{clip.camera}</span>
+        <Eggs clips={clipCount} />
+      </div>
+    </div>
   );
 }
 
-function Details({ clip }: { clip: Clip }) {
+function Guesses({ clip }: { clip: Clip }) {
+  if (!clip.guesses.length) return null;
   return (
-    <>
+    <section className="card guesses">
       <h2>Beste gok van het model</h2>
       <ol>
-        {clip.top3.map((s) => (
-          <li key={s.name}>
-            {s.name}: {formatPercent(s.conf)}
+        {clip.guesses.map((guess) => (
+          <li key={guess.name}>
+            <span>{capitalize(guess.name)}</span>
+            <span className="bar" aria-hidden="true">
+              <span style={{ width: `${guess.conf * 100}%` }} />
+            </span>
+            <span>{formatPercent(guess.conf)}</span>
           </li>
         ))}
       </ol>
+    </section>
+  );
+}
 
-      <details>
-        <summary>Detecties ({clip.detections.length})</summary>
-        <table>
-          <thead>
-            <tr>
-              <th>Tijd</th>
-              <th>Zeker een vogel</th>
-              <th>Soort</th>
+function Detections({ clip }: { clip: Clip }) {
+  return (
+    <details className="card detections" open>
+      <summary>Detecties in deze clip</summary>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Tijd</th>
+            <th scope="col">Zeker een vogel</th>
+            <th scope="col">Soort</th>
+          </tr>
+        </thead>
+        <tbody>
+          {clip.detections.map((d) => (
+            <tr key={d.id}>
+              <th scope="row">{d.time.toLocaleString("nl-BE")} s</th>
+              <td>{formatPercent(d.birdConf)}</td>
+              <td>
+                {d.species
+                  ? `${capitalize(d.species.name)} ${formatPercent(d.species.conf)}`
+                  : "Onbekend"}
+              </td>
             </tr>
-          </thead>
-          <tbody>
-            {clip.detections.map((d) => (
-              <tr key={d.id}>
-                <td>{d.time.toLocaleString("nl-BE")} s</td>
-                <td>{formatPercent(d.birdConf)}</td>
-                <td>
-                  <SpeciesNames species={d.species ? [d.species] : []} />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </details>
-    </>
+          ))}
+        </tbody>
+      </table>
+    </details>
+  );
+}
+
+function PreviousVisit({ visit, sameDayAs }: { visit: Visit; sameDayAs: string }) {
+  const isSameDay = dayOf(visit.startedAt) === dayOf(sameDayAs);
+  return (
+    <Link href={`/clips/${visit.firstClipId}`} className="card previous">
+      <span>Vorig bezoek</span>
+      <strong>
+        {speciesTitle(visit.cover.species)},{" "}
+        {isSameDay ? formatClock(visit.startedAt) : formatRecentMoment(visit.startedAt)}
+      </strong>
+    </Link>
   );
 }
