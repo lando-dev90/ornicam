@@ -68,6 +68,13 @@ class Database:
         )
         return rows[0] if rows else None
 
+    async def account_status(self, account_id: str) -> Row | None:
+        """Login status and the time of the newest clip."""
+        rows = await self._request(
+            "GET", "account_status", {"id": f"eq.{account_id}", "select": "*"}
+        )
+        return rows[0] if rows else None
+
     async def upsert_account(self, account_id: str, **values: Any) -> None:
         await self._request(
             "POST", "blink_accounts", {"on_conflict": "id"}, {"id": account_id} | values

@@ -60,6 +60,24 @@ It asks for the Blink email, password and 2FA code. Only the resulting tokens ar
 
 Every login replaces the saved token, so don't run local scripts while a workflow is running.
 
+A network problem doesn't count as a failed login. After 3 refused logins the worker stops trying, and the daily check fails until you run the command above.
+
+### Adding an account
+
+1. Add it to `BLINK_ACCOUNTS`, in `.env` and in the GitHub secret, for example `[{"id": "home", "enabled": true}, {"id": "second", "enabled": true}]`. The id is public.
+2. Run `bootstrap_auth.py` with the new id.
+
+Set `enabled` to `false` to skip an account.
+
+### Updating `blinkpy`
+
+Blink has no official API, so a change on their side can break the worker. The version is pinned on purpose.
+
+1. Read the [release notes](https://github.com/fronzbot/blinkpy/releases).
+2. In `worker/`: `uv add blinkpy==<version>` and `uv run pytest`.
+3. Test with real clips, while no workflow is running: `uv run python -m birdcam.main --dry-run --limit 3`. Check that it lists clips; older versions returned an empty list without an error.
+4. Commit and push.
+
 ## Clip retention
 
 Auto Delete in the Blink app is set to 30 days. Clips that are not fetched within that time are lost.
@@ -85,6 +103,28 @@ Locally: `uv run python -m birdcam.main --dry-run --limit 5` in `worker/`.
 The schedule runs every 2 hours. The first real run took 171 seconds for 27 clips, plus about 40 seconds to set up.
 
 A clip that fails is tried 3 times and then stays on status `error`. To try again: `update clips set attempts = 0 where status = 'error';`
+
+## When something stops working
+
+`daily.yml` checks every morning and fails, so GitHub sends a mail, when:
+
+- an account needs a new Blink login;
+- no clip came in for 3 days (`STALE_DAYS`). Check the camera's battery, the Blink subscription and `gh run list --workflow ingest.yml`, then see "Updating `blinkpy`";
+- the bucket holds more than 7 GB (`WARN_BUCKET_GB`);
+- Supabase or R2 can't be reached.
+
+To see it fail: `gh workflow run daily.yml -f stale_days=0` or `-f warn_bucket_gb=0`.
+
+**Schedules are off.** GitHub disables them after 60 days without activity in the repo, and the daily check stops too. GitHub mails a warning first. Any commit prevents it. To turn them on again:
+
+```sh
+gh workflow enable ingest.yml
+gh workflow enable daily.yml
+```
+
+**Supabase is paused.** This happens after a week without activity, for example when the schedules were off. Open the project in the Supabase dashboard and choose Resume. Data is kept, but don't leave it paused for months.
+
+Clips stay in the Blink cloud for 30 days, so nothing is lost if this is fixed in time. After more than 7 days without runs nothing special is needed either: ingest continues from the last clip it saw.
 
 ## Bird detection
 

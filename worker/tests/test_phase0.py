@@ -1,10 +1,11 @@
 import asyncio
 from datetime import UTC, datetime
 
+import aiohttp
 import pytest
 from blinkpy import api
 
-from birdcam import auth_state
+from birdcam import auth_state, retry
 from birdcam.auth_state import BlinkAuthError, login_with_saved_state
 from birdcam.config import ConfigError, parse_accounts
 from birdcam.sources.base import ClipRef, SourceError
@@ -19,6 +20,11 @@ STATE = {
     "hardware_id": "3F2504E0-4F89-11D3-9A0C-0305E82C3301",
     "password": "should-never-be-saved",
 }
+
+
+@pytest.fixture(autouse=True)
+def no_delay(monkeypatch):
+    monkeypatch.setattr(retry, "DELAY_S", 0)
 
 
 class FakeDb:
@@ -75,6 +81,27 @@ def test_third_failure_blocks_account(monkeypatch):
     assert db.account["auth_status"] == "needs_login"
     assert len(calls) == 3
     assert db.saved is None
+
+
+def test_network_problem_is_retried_and_does_not_count(monkeypatch):
+    db = FakeDb(failures=2)
+    replies = [aiohttp.ClientConnectionError(), TimeoutError(), TimeoutError()]
+
+    async def refresh(*_):
+        reply = replies.pop(0)
+        if isinstance(reply, Exception):
+            raise reply
+        return reply
+
+    monkeypatch.setattr(auth_state.api, "oauth_refresh_token", refresh)
+    with pytest.raises(BlinkAuthError, match="reach"):
+        asyncio.run(login_with_saved_state(db, "home", object()))
+    assert db.account == {"auth_failures": 2, "auth_status": "ok"}
+
+    good = {"access_token": "new", "refresh_token": "r", "expires_in": 60}
+    replies[:] = [TimeoutError(), good]
+    asyncio.run(login_with_saved_state(db, "home", object()))
+    assert db.saved["refresh_token"] == "r"
 
 
 @pytest.mark.parametrize(
@@ -166,3 +193,38 @@ def test_download(tmp_path, status, data, ok):
         with pytest.raises(SourceError):
             asyncio.run(run)
         assert list(tmp_path.iterdir()) == []
+
+
+def test_listing_and_download_recover(monkeypatch, tmp_path):
+    pages = [None, {"media": [], "pagination_key": None}]
+
+    async def request_clips(*_, **__):
+        return pages.pop(0)
+
+    monkeypatch.setattr(api, "request_clips", request_clips)
+    assert asyncio.run(CloudClipSource(None).list_new(datetime.now(UTC))) == []
+
+    good = FakeBlink(200, b"\0\0\0\x18ftypmp42")
+    replies = [None, FakeBlink(503, b""), good]
+
+    class Flaky:
+        async def do_http_get(self, _):
+            return replies.pop(0)
+
+    ref = ClipRef("1", datetime.now(UTC), "5", "Feeder", {"path": "/1.mp4"})
+    asyncio.run(CloudClipSource(Flaky()).download(ref, tmp_path / "1.mp4"))
+    assert not replies
+
+
+def test_missing_clip_is_not_retried(tmp_path):
+    calls = []
+
+    class Gone:
+        async def do_http_get(self, _):
+            calls.append(1)
+            return FakeBlink(404, b"")
+
+    ref = ClipRef("1", datetime.now(UTC), "5", "Feeder", {"path": "/1.mp4"})
+    with pytest.raises(SourceError):
+        asyncio.run(CloudClipSource(Gone()).download(ref, tmp_path / "1.mp4"))
+    assert len(calls) == 1

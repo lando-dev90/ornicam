@@ -1,6 +1,7 @@
 """Clips from the Blink cloud."""
 
 from datetime import datetime
+from functools import partial
 from pathlib import Path
 from typing import Any
 
@@ -8,9 +9,14 @@ import aiohttp
 from blinkpy import api
 from blinkpy.blinkpy import Blink
 
+from birdcam.retry import retry
 from birdcam.sources.base import ClipRef, SourceError
 
 MAX_PAGES = 50
+
+
+class TemporaryError(SourceError):
+    """Worth another try. blinkpy hides the exact reason."""
 
 
 def parse_entry(entry: dict[str, Any]) -> ClipRef:
@@ -35,12 +41,7 @@ class CloudClipSource:
         clips: dict[str, ClipRef] = {}
         key = None
         for _ in range(MAX_PAGES):
-            page = await api.request_clips(
-                self._blink, time=since.timestamp(), pagination_key=key
-            )
-            # An error reply is not the same as "no new clips".
-            if page is None:
-                raise SourceError("Blink did not return a clip list.")
+            page = await retry(partial(self._page, since, key), TemporaryError)
             for entry in page["media"]:
                 if entry.get("deleted"):
                     continue
@@ -52,18 +53,35 @@ class CloudClipSource:
                 return sorted(clips.values(), key=lambda clip: clip.recorded_at)
         raise SourceError(f"Blink returned more than {MAX_PAGES} pages.")
 
+    async def _page(self, since: datetime, key: Any) -> dict[str, Any]:
+        page = await api.request_clips(
+            self._blink, time=since.timestamp(), pagination_key=key
+        )
+        # An error reply is not the same as "no new clips".
+        if page is None:
+            raise TemporaryError("Blink did not return a clip list.")
+        return page
+
+    async def _fetch(self, path: str) -> bytes:
+        try:
+            response = await self._blink.do_http_get(path)
+            if response is None:
+                raise TemporaryError("Clip download failed: no response")
+            if response.status != 200:
+                temporary = response.status >= 500 or response.status == 429
+                kind = TemporaryError if temporary else SourceError
+                raise kind(f"Clip download failed: {response.status}")
+            return await response.read()
+        except (aiohttp.ClientError, TimeoutError) as error:
+            raise TemporaryError(
+                f"Clip download failed: {type(error).__name__}"
+            ) from None
+
     async def download(self, ref: ClipRef, dest: Path) -> None:
         """Download a clip. The file only appears at dest when it is complete."""
-        try:
-            response = await self._blink.do_http_get(ref.source_ref["path"])
-            if response is None or response.status != 200:
-                status = response.status if response is not None else "no response"
-                raise SourceError(f"Clip download failed: {status}")
-            data = await response.read()
-        except (aiohttp.ClientError, TimeoutError) as error:
-            raise SourceError(f"Clip download failed: {type(error).__name__}") from None
+        data = await retry(partial(self._fetch, ref.source_ref["path"]), TemporaryError)
         if data[4:8] != b"ftyp":
             raise SourceError("The downloaded file is not an MP4.")
-        partial = dest.with_suffix(".part")
-        partial.write_bytes(data)
-        partial.replace(dest)
+        unfinished = dest.with_suffix(".part")
+        unfinished.write_bytes(data)
+        unfinished.replace(dest)

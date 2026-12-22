@@ -101,6 +101,8 @@ class Settings:
     time_budget_min: float = 12
     max_attempts: int = 3
     max_bucket_gb: float = 8  # R2 is free up to 10 GB
+    warn_bucket_gb: float = 7
+    stale_days: float = 3
 
 
 def load_settings() -> Settings:

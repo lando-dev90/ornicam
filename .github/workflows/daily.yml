@@ -1,0 +1,37 @@
+name: Daily check
+
+on:
+  schedule:
+    - cron: "43 7 * * *"
+  workflow_dispatch:
+    inputs:
+      stale_days:
+        description: Warn after this many days without a clip (0 = test the warning)
+      warn_bucket_gb:
+        description: Warn above this bucket size in GB (0 = test the warning)
+
+permissions:
+  contents: read
+
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: worker
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uv sync --locked --no-dev
+      - run: uv run --no-sync python -m birdcam.health --summary-file "$GITHUB_STEP_SUMMARY"
+        env:
+          STALE_DAYS: ${{ inputs.stale_days }}
+          WARN_BUCKET_GB: ${{ inputs.warn_bucket_gb }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          BLINK_ACCOUNTS: ${{ secrets.BLINK_ACCOUNTS }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}

@@ -159,6 +159,7 @@ Worker secrets live in GitHub Actions Secrets, web variables in Vercel. Nothing 
 | `TIME_BUDGET_MIN` | `12` | start no new clips after this many minutes |
 | `MAX_ATTEMPTS` | `3` | tries per clip before it stays on `error` |
 | `MAX_BUCKET_GB` | `8` | the worker uploads nothing above this size |
+| `WARN_BUCKET_GB` | `7` | the daily check warns above this size |
 | `STALE_DAYS` | `3` | warn when no new clip has arrived for this long |
 
 All values are starting points. Tune them as real clips come in.
@@ -344,7 +345,8 @@ Runs `python -m birdcam.health` once a day and fails, so GitHub sends a mail, wh
 
 - an account needs a new login;
 - there has been no new clip for `STALE_DAYS`. Blink can return an empty list without an error, so a green ingest run proves nothing;
-- the bucket is above 7 GB.
+- the bucket is above 7 GB;
+- Supabase or R2 can't be reached.
 
 ### `ci.yml`
 

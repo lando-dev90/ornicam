@@ -13,14 +13,14 @@ Last updated: 22 December 2026.
 | 2. Ingest and bird detection | Done, runs every 2 hours |
 | 3. Species | Done, runs on GitHub Actions. Open: the owner checks the species, and no new bird has come in on Actions yet |
 | 4. Web app | Done, live at https://ornicam.vercel.app |
-| 5. Hardening | **Next**, not started, so `daily.yml` and `health.py` don't exist yet |
+| 5. Hardening | Built: retries, daily check and README steps. Open: a week of scheduled runs without manual work (until about 29 December 2026) |
 
 ## Next steps
 
 1. Close phase 0: check that ingest runs from 23 December or later succeeded (`gh run list --workflow ingest.yml`). Then remove `spike.yml` and `spike.py`, and their section in the README.
 2. Check that the first new bird on GitHub Actions gets a species.
 3. The owner fills in the `species` column in `worker/testdata/labels.csv`, with Dutch names such as `roodborst` and `koolmees`. Then `evaluate.py` can report species accuracy.
-4. Phase 5, see the plan.
+4. Close phase 5: after a week, check that the scheduled runs of `ingest.yml` and `daily.yml` happened and were green. The backlog in the plan has ideas for later.
 
 To do by the owner: create a $1 budget alert at Cloudflare (see the README).
 
@@ -35,6 +35,7 @@ To do by the owner: create a $1 budget alert at Cloudflare (see the README).
 ## Findings
 
 - **Blink login:** the worker only refreshes tokens and never uses the password. Each refresh replaces the saved token, so don't run local Blink scripts while a workflow is running.
+- **Blink outages:** network problems are retried and don't count as a failed login. A refused refresh does count; `blinkpy` doesn't tell a refusal from a server error at Blink.
 - **Blink API:** listing works through the v4 endpoint of `blinkpy` 0.26.0. Older versions silently return no new clips. Auto Delete is set to 30 days.
 - **Clips:** mostly 5 seconds, 720p or 1080p. Birds sit very close to the camera, low in the frame, and are often cut off. Many clips are from dusk and dawn.
 - **Detection:** `yolo26s` at 640 px found 17 of 19 birds, with 0 false alarms on 8 clips without birds. Nano found 16. An input of 1280 px was much worse.

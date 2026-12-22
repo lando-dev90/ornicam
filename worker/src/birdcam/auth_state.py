@@ -13,6 +13,7 @@ from blinkpy.auth import Auth
 from blinkpy.blinkpy import Blink
 
 from birdcam.db import Database
+from birdcam.retry import retry
 
 MAX_AUTH_FAILURES = 3
 STATE_KEYS = (
@@ -51,11 +52,18 @@ async def login_with_saved_state(
 
     blink = Blink(session=session)
     blink.auth = Auth(state, no_prompt=True, session=session)
-    try:
-        tokens = await api.oauth_refresh_token(
+
+    async def refresh() -> dict[str, Any] | None:
+        return await api.oauth_refresh_token(
             blink.auth, blink.auth.refresh_token, blink.auth.hardware_id
         )
-    except (aiohttp.ClientError, TimeoutError, ValueError):
+
+    try:
+        tokens = await retry(refresh, aiohttp.ClientConnectionError, TimeoutError)
+    except (aiohttp.ClientConnectionError, TimeoutError) as error:
+        # Not a refused login, so it must not count towards needs_login.
+        raise BlinkAuthError(f"Could not reach Blink: {type(error).__name__}") from None
+    except (aiohttp.ClientError, ValueError):
         tokens = None
     if not tokens or not tokens.get("access_token") or not tokens.get("refresh_token"):
         failures = account["auth_failures"] + 1
