@@ -19,7 +19,7 @@ Last updated: 22 December 2026.
 
 1. Close phase 0: check that ingest runs from 23 December or later succeeded (`gh run list --workflow ingest.yml`). Then remove `spike.yml` and `spike.py`, and their section in the README.
 2. Phase 3, see the plan. The 17 clips already stored need species too, through `reprocess.py`.
-3. Check the results against `worker/testdata/labels.csv`. The owner has filled in the Dutch species names for all 19 bird clips. New clips from `download_samples.py` still need labels.
+3. The owner fills in the `species` column in `worker/testdata/labels.csv`, with Dutch names such as `roodborst` and `koolmees`. This is needed to check the results of phase 3.
 
 To do by the owner: create a $1 budget alert at Cloudflare (see the README).
 
