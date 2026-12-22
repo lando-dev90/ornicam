@@ -25,7 +25,7 @@ function title(accounts: Account[]): string {
   if (accounts.some((a) => a.needsLogin)) return "Blink vraagt een nieuwe login";
   if (accounts.some((a) => !a.lastRunAt)) return "Nog niet alles is opgestart";
   if (accounts.some((a) => !a.lastRunOk)) return "De laatste run is mislukt";
-  return "Alles draait";
+  return "Alles vliegt";
 }
 
 async function Status() {

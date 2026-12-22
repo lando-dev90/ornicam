@@ -112,7 +112,7 @@ Three eggs lie in a nest. The middle one wobbles and cracks, a robin pops up wit
 
 ### Visit (`/clips/[id]`)
 
-- Keep the native video controls and the current behaviour: controls hide while playing, a click, tap or space pauses, the next clip starts by itself. The control bar in the mock-up is a drawing of those controls. The egg-shaped play button is an extra start button on the poster.
+- Keep the native video controls and the current behaviour: controls hide while playing, a click, tap or space pauses, the next clip starts by itself. The control bar in the mock-up is a drawing of those controls. The egg-shaped play button is the only start button on the poster: the native controls appear after the start, because Safari on iOS draws a big play button of its own.
 - The strip of thumbnails, the top 3 and the detections follow the current clip.
 - "Is dit een andere vogel?" belongs to phase 10. Leave it out until then.
 
@@ -140,7 +140,7 @@ Clips without a species, or where the top 2 scores lie close together. One tap p
 
 ### Status and messages
 
-Status shows the same facts as now, per garden. The title is "Alles draait" only when every account is logged in and the last run succeeded; otherwise it says what is wrong. The yellow banner from `Meldingen` appears on `/` when a garden needs a new Blink login.
+Status shows the same facts as now, per garden. The title is "Alles vliegt" only when every account is logged in and the last run succeeded; otherwise it says what is wrong. The yellow banner from `Meldingen` appears on `/` when a garden needs a new Blink login.
 
 ## Data
 

@@ -31,6 +31,8 @@ export function VisitPlayer({
   const video = useRef<HTMLVideoElement>(null);
   const pressedWhileHidden = useRef(false);
   const clip = clips[index];
+  // Before the start there is only the egg: Safari on iOS adds a big play button of its own.
+  const controls = playing && showControls;
   const next = clips[index + 1];
 
   // Next.js keeps a page alive after leaving it, so stop the video.
@@ -44,6 +46,11 @@ export function VisitPlayer({
     setPlaying(Boolean(next));
     setShowControls(!next);
     setIndex(next ? index + 1 : 0);
+  }
+
+  function toggle() {
+    if (video.current?.paused) video.current.play();
+    else video.current?.pause();
   }
 
   function jumpTo(target: number) {
@@ -74,21 +81,21 @@ export function VisitPlayer({
               }}
               onEnded={onEnded}
               // The clips are short, so the browser's controls would cover most of them.
-              // While they are hidden, a click or the space bar pauses.
-              controls={showControls}
+              // While they are hidden, a click or the space bar starts or pauses.
+              controls={controls}
               // Safari on iOS sends the click of the tap that starts the video after the video
               // has started. That click must not pause it, so look at where the tap began.
               onPointerDown={() => {
-                pressedWhileHidden.current = !showControls;
+                pressedWhileHidden.current = !controls;
               }}
               onClick={() => {
-                if (pressedWhileHidden.current) video.current?.pause();
+                if (pressedWhileHidden.current) toggle();
                 pressedWhileHidden.current = false;
               }}
               onKeyDown={(event) => {
-                if (showControls || event.key !== " ") return;
+                if (controls || event.key !== " ") return;
                 event.preventDefault();
-                video.current?.pause();
+                toggle();
               }}
               tabIndex={0}
               muted
