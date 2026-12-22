@@ -18,6 +18,7 @@ export function VisitPlayer({ clips, start }: { clips: PlayerClip[]; start: numb
   const [playing, setPlaying] = useState(false);
   const [showControls, setShowControls] = useState(true);
   const video = useRef<HTMLVideoElement>(null);
+  const pressedWhileHidden = useRef(false);
   const clip = clips[index];
   const next = clips[index + 1];
 
@@ -61,8 +62,14 @@ export function VisitPlayer({ clips, start }: { clips: PlayerClip[]; start: numb
         // The clips are short, so the browser's controls would cover most of them.
         // While they are hidden, a click or the space bar pauses.
         controls={showControls}
+        // Safari on iOS sends the click of the tap that starts the video after the video
+        // has started. That click must not pause it, so look at where the tap began.
+        onPointerDown={() => {
+          pressedWhileHidden.current = !showControls;
+        }}
         onClick={() => {
-          if (!showControls) video.current?.pause();
+          if (pressedWhileHidden.current) video.current?.pause();
+          pressedWhileHidden.current = false;
         }}
         onKeyDown={(event) => {
           if (showControls || event.key !== " ") return;
