@@ -172,7 +172,7 @@ The thresholds were chosen on these same clips, so expect somewhat lower results
 
 ## Species
 
-WingCLIP compares each bird with the species in `worker/data/species_be.yaml`. A species counts when at least 2 frames agree on it; otherwise the clip is unknown. The run summary lists birds that match a species outside the list much better. In poor light these are often wrong guesses (tropical kingfishers), so only add a species that makes sense here.
+WingCLIP compares each bird with the species in `worker/data/species_be.yaml`. A species counts when at least 2 frames agree on it; otherwise the clip is unknown. A second species only counts when it shares a frame with the main one, because a single bird is sometimes misread in a few frames. The run summary lists birds that match a species outside the list much better. In poor light these are often wrong guesses (tropical kingfishers), so only add a species that makes sense here.
 
 After a change to the list, the model or the thresholds, name the stored clips again:
 

@@ -29,12 +29,17 @@ class ClipSpecies:
 
 
 def vote(
-    crops: list[CropResult], species: list[Species], settings: Settings
+    crops: list[CropResult],
+    frames: list[int],  # the frame of each crop
+    species: list[Species],
+    settings: Settings,
 ) -> ClipSpecies:
     groups: dict[str, list[float]] = defaultdict(list)
-    for crop in crops:
+    in_frames: dict[str, set[int]] = defaultdict(set)
+    for crop, frame in zip(crops, frames, strict=True):
         if crop.species:
             groups[crop.species].append(crop.conf)
+            in_frames[crop.species].add(frame)
     seen = [
         SeenSpecies(name, round(sum(confs) / len(confs), 4), len(confs))
         for name, confs in groups.items()
@@ -42,6 +47,14 @@ def vote(
         and sum(confs) / len(confs) >= settings.species_min_conf
     ]
     seen.sort(key=lambda s: (s.crop_count, s.conf), reverse=True)
+    # Clips are short. Two species that never share a frame are most likely one bird
+    # that was misread in some frames, so only the main one counts.
+    seen = [
+        s
+        for s in seen
+        if s is seen[0]
+        or in_frames[s.scientific_name] & in_frames[seen[0].scientific_name]
+    ]
 
     scores = np.mean([crop.scores for crop in crops], axis=0)
     top3 = [

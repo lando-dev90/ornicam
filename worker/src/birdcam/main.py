@@ -115,7 +115,8 @@ def name_birds(
 ) -> Birds:
     birds = [d for d in found if d.conf >= settings.bird_conf]
     crops = classifier.classify([crop(d) for d in birds])
-    return Birds(birds, crops, vote(crops, classifier.species, settings))
+    frames = [d.frame.index for d in birds]
+    return Birds(birds, crops, vote(crops, frames, classifier.species, settings))
 
 
 async def save_birds(

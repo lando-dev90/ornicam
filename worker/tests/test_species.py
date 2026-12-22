@@ -32,7 +32,10 @@ def test_match_reports_birds_outside_our_list():
 
 def test_vote_orders_by_crop_count():
     result = vote(
-        [crop("Pica pica", 0.9)] * 2 + [crop("Parus major", 0.8)] * 3, LIST, SETTINGS
+        [crop("Pica pica", 0.9)] * 2 + [crop("Parus major", 0.8)] * 3,
+        [0, 1, 0, 1, 2],
+        LIST,
+        SETTINGS,
     )
     assert [(s.scientific_name, s.crop_count) for s in result.seen] == [
         ("Parus major", 3),
@@ -42,15 +45,22 @@ def test_vote_orders_by_crop_count():
     assert result.embedding == [1.0, 0.0]
 
 
+def test_vote_ignores_a_second_species_that_is_never_in_the_same_frame():
+    crops = [crop("Pica pica", 0.9)] * 2 + [crop("Parus major", 0.8)] * 3
+    result = vote(crops, [0, 1, 2, 3, 4], LIST, SETTINGS)
+    assert [s.scientific_name for s in result.seen] == ["Parus major"]
+
+
 def test_vote_needs_two_sure_crops():
-    assert not vote([crop("Pica pica", 0.9)], LIST, SETTINGS).seen
-    assert not vote([crop("Pica pica", 0.3)] * 3, LIST, SETTINGS).seen
+    assert not vote([crop("Pica pica", 0.9)], [0], LIST, SETTINGS).seen
+    assert not vote([crop("Pica pica", 0.3)] * 3, [0, 1, 2], LIST, SETTINGS).seen
 
 
 def test_vote_reports_repeated_outside_birds():
     ostrich = crop(None, 0.5, "Struthio camelus")
-    assert vote([ostrich] * 2, LIST, SETTINGS).outside == ["Struthio camelus"]
-    assert not vote([ostrich, crop("Pica pica", 0.9)], LIST, SETTINGS).outside
+    assert vote([ostrich] * 2, [0, 1], LIST, SETTINGS).outside == ["Struthio camelus"]
+    crops = [ostrich, crop("Pica pica", 0.9)]
+    assert not vote(crops, [0, 1], LIST, SETTINGS).outside
 
 
 def test_species_file():
