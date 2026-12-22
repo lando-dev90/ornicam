@@ -59,7 +59,7 @@ To do by the owner:
 - **Missed birds:** `20261221-155600` (robin, too close and cut off) and `20261222-085023` (great tit, in view for under a second).
 - **Person filter:** YOLO often labels a close-up bird as a person, so rejecting clips with a "person" would drop real birds.
 - **Species seen so far:** 13 stored clips with a robin and 4 with a great tit. The main species matches what the crops show for all 17, judged by eye and not yet by the owner.
-- **Known species mistake:** `20261222-081916` also listed a blue tit, from 2 of its 9 crops. It only shows a great tit. Since then a second species must share a frame with the main one. The stored clip needs `reprocess.py --all` to lose the blue tit.
+- **Known species mistake:** `20261222-081916` also listed a blue tit, from 2 of its 9 crops. It only shows a great tit. Since then a second species must share a frame with the main one. The stored clips were reprocessed on 22 December 2026.
 - **Safari on iOS** sends the click of the tap that starts a video after the video has started. The player ignores that click, otherwise the video pauses at once. The owner confirmed playback on an iPhone.
 - **Without JavaScript** Next.js keeps streamed content hidden. A `<noscript>` style in `layout.tsx` shows it, so the filter form works. It depends on the `S:` ids that React gives those parts, so check it after a Next.js upgrade.
 - **Purple light at dusk and dawn** makes robins look like tropical birds. That causes unknown crops and names under "Not on our list", but no clip lost its species.
