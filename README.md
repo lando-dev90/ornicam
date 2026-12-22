@@ -6,10 +6,41 @@ A Blink camera at a bird feeder, a worker that finds and names the birds, and a 
 
 ## Setup
 
-1. Install [uv](https://docs.astral.sh/uv/): `brew install uv`.
-2. Copy `.env.example` to `.env` and fill in the Supabase URL and secret key.
-3. Create the tables by running the files in `supabase/migrations/` on the Supabase project.
-4. Add `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` and `BLINK_ACCOUNTS` as repository secrets for GitHub Actions, with the same values as in `.env`.
+Needed: [uv](https://docs.astral.sh/uv/) (`brew install uv`) and Node 22.
+
+### Supabase
+
+1. Create a free project.
+2. Run the files in `supabase/migrations/` in order, for example in the SQL editor.
+3. Copy `.env.example` to `.env` and fill in the project URL and the **secret** key. This is for the worker.
+4. Copy `web/.env.example` to `web/.env.local` and fill in the URL and the **publishable** key. This is for the web app.
+
+The security advisor reports `account_status` and `clip_status_counts` as "Security Definer View". That is on purpose: they show the status page totals that are otherwise hidden.
+
+### Cloudflare R2 (needed from phase 2)
+
+1. Create a bucket named `ornicam`.
+2. In the bucket settings, enable the public development URL (`r2.dev`). Everything in this bucket is public.
+3. Create an R2 API token with **Object Read & Write** on this bucket only.
+
+### GitHub Actions
+
+Add these as repository secrets:
+
+| Secret | Value |
+|---|---|
+| `SUPABASE_URL` | project URL |
+| `SUPABASE_SERVICE_ROLE_KEY` | secret key |
+| `BLINK_ACCOUNTS` | `[{"id": "home", "enabled": true}]` |
+| `R2_ACCOUNT_ID` | Cloudflare account ID (phase 2) |
+| `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | from the R2 API token (phase 2) |
+| `R2_BUCKET` | `ornicam` (phase 2) |
+| `R2_PUBLIC_BASE_URL` | the `r2.dev` URL (phase 2) |
+
+### Vercel (needed from phase 4)
+
+1. Import this repo and set the root directory to `web`.
+2. Add `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` and `R2_PUBLIC_BASE_URL` as environment variables. Never add the secret key.
 
 ## Blink login
 
@@ -47,8 +78,20 @@ Logs in, counts the clips of the last 24 hours and downloads one to a temporary 
 
 ## Development
 
+Worker:
+
 ```sh
 cd worker
-uv run pytest
-uv run ruff check .
+uv run ruff format . && uv run ruff check . && uv run mypy && uv run pytest
 ```
+
+Web app:
+
+```sh
+cd web
+npm install
+npm run dev
+npm run lint && npm run build
+```
+
+CI runs the same checks on every push to `main`.

@@ -173,7 +173,7 @@ Blink requires 2FA on first login, which CI can't answer.
 
 ## 7. Data model (Supabase)
 
-Enable `pgvector`. All times are UTC (`timestamptz`).
+Enable `pgvector`. All times are UTC (`timestamptz`). This is the outline; the files in `supabase/migrations/` are the exact version.
 
 ```sql
 create table blink_accounts (
@@ -259,9 +259,9 @@ create index on clip_species (species_id);
 create index on detections (clip_id);
 ```
 
-**RLS:** enable it on every table. Public `select` on `cameras` and `species`, on `clips` where `status = 'accepted'`, and on `clip_species` and `detections` of accepted clips. No public access to `blink_accounts` and `blink_auth_state`.
+**RLS:** enable it on every table. Public `select` on `cameras` and `species`, on `clips` where `status = 'accepted'`, and on `clip_species` and `detections` of accepted clips. No public access to `blink_accounts` and `blink_auth_state`. Column grants on `clips` hide `source_ref`, `error`, `attempts` and `embedding`, so the web app must name its columns instead of using `select *`.
 
-**Status page:** it needs data that RLS hides, so expose two read-only views that run with owner rights: `account_status` (id, display name, auth status, last run, newest clip) and `clip_status_counts` (count per account and status). Do not expose `error`, because it may contain internal details.
+**Status page:** it needs data that RLS hides, so expose two read-only views that run with owner rights: `account_status` (id, display name, auth status, last run, newest clip) and `clip_status_counts` (count per account and status). Supabase's security advisor reports these views as errors ("Security Definer View"); that is expected.
 
 **Storage:** a 768-float vector is about 3 KB. Store one per clip and none per detection, which leaves room for tens of thousands of clips in the 500 MB free tier. `reprocess.py` can compute crop embeddings again if needed.
 
@@ -354,7 +354,7 @@ Runs `python -m birdcam.health` once a day and fails, so GitHub sends a mail, wh
 
 ## 11. Web app (Vercel)
 
-Next.js App Router with server components and the Supabase client using the anon key. UI text in Dutch, times in Europe/Brussels.
+Next.js App Router with server components and the Supabase client using the publishable key. UI text in Dutch, times in Europe/Brussels.
 
 - `/`: accepted clips, newest first, with thumbnail, time, species and confidence. Filters on species (through `clip_species`), camera and date. Pagination.
 - `/clips/[id]`: video, all species in the clip, top 3, detections.
