@@ -2,7 +2,7 @@
 
 A Blink camera at a bird feeder, a worker that finds and names the birds, and a small web app to watch them. Hobby project, see [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md).
 
-**Status:** phase 0. The first run on GitHub Actions worked on 22 December 2026; a second run at least a day later has to confirm that the login lasts.
+**Status:** phase 2 is running every 2 hours. Phase 0 is still open: the first run on GitHub Actions worked on 22 December 2026; a second run at least a day later has to confirm that the login lasts.
 
 ## Setup
 
@@ -81,6 +81,8 @@ gh workflow run ingest.yml -f dry_run=true -f limit=5  # analyse only, save noth
 ```
 
 Locally: `uv run python -m birdcam.main --dry-run --limit 5` in `worker/`.
+
+The schedule runs every 2 hours. The first real run took 171 seconds for 27 clips, plus about 40 seconds to set up.
 
 A clip that fails is tried 3 times and then stays on status `error`. To try again: `update clips set attempts = 0 where status = 'error';`
 

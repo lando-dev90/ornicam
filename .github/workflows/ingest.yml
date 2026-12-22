@@ -1,7 +1,8 @@
 name: Ingest
 
-# The schedule is added once a real run with R2 has worked.
 on:
+  schedule:
+    - cron: "17 */2 * * *"
   workflow_dispatch:
     inputs:
       account:
