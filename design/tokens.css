@@ -1,0 +1,66 @@
+/* Design tokens for the Ornicam web app. Light theme only. */
+:root {
+  color-scheme: light;
+
+  --ink: #2c3226;
+  --ink-soft: #545843;      /* secondary text, on --card or --paper only */
+  --paper: #e9e3cf;         /* page, under assets/textures/paper.webp */
+  --card: #fbf7ea;
+  --card-bright: #fffdf5;   /* photo frames, choice buttons */
+  --line: #cfc3a0;
+  --selected: #dfe3c4;      /* active tab or filter */
+  --moss: #4d6228;          /* primary button, confidence bar */
+  --moss-dark: #38491b;     /* bottom edge of the primary button */
+  --robin: #ad4822;         /* focus ring, selected clip, today */
+  --ochre: #e6b955;         /* badges and stamps, with --ink text */
+  --warning: #f6e3ae;
+  --warning-line: #c79a3a;
+  --bark: #7b5f45;          /* chart baseline, twigs */
+  --track: #e8e0c6;         /* empty part of a bar */
+
+  /* One colour per garden: fill for bars and icons, text for names on a card. */
+  --garden-1: #6f8a35;
+  --garden-1-text: #52661f;
+  --garden-2: #1f6c9b;
+  --garden-2-text: #1a5a83;
+
+  --font-display: "Londrina Solid", "Arial Narrow", sans-serif;
+  --font-body: "Alegreya Sans", "Trebuchet MS", sans-serif;
+  --font-latin: Alegreya, Georgia, serif;   /* italic, scientific names */
+
+  /* Slightly uneven corners, so cards look cut by hand. */
+  --radius-card: 16px 20px 15px 22px / 20px 15px 22px 16px;
+  --radius-control: 11px 14px 10px 15px / 14px 10px 15px 11px;
+  --shadow-card: 0 8px 18px rgb(74 58 28 / 12%);
+}
+
+body {
+  background: var(--paper) url("assets/textures/paper.webp");
+  color: var(--ink);
+  font: 400 17px/1.4 var(--font-body);
+  font-variant-numeric: lining-nums;
+}
+
+.card {
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-bottom-width: 4px;   /* the thick edge of a cardboard tile */
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.button {
+  min-height: 48px;
+  padding: 6px 20px;
+  font: 800 17px var(--font-body);
+  color: #fffdf4;
+  background: var(--moss);
+  border: 0;
+  border-bottom: 4px solid var(--moss-dark);
+  border-radius: var(--radius-control);
+}
+
+:focus-visible {
+  outline: 3px solid var(--robin);
+  outline-offset: 2px;
+}

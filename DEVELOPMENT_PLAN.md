@@ -424,6 +424,43 @@ The camera has only been running since 21 December 2026, so there is little test
 
 ✅ A week of cron runs without manual work. Each daily check has been seen to fail when it should.
 
+Phases 6 to 11 give the web app its new look and the pages that go with it. The design, the rules for building and the data each page needs are in [design/README.md](design/README.md).
+
+### Phase 6: Look and existing pages
+
+- Tokens, fonts, header, mobile bar and loader.
+- Restyle Visits, Visit and Status, and the loading, empty, error and not-found states. Group visits by day and show today's visits on the branch.
+
+✅ Everything that worked before still works, including playback on an iPhone. The pages match the screens at 1280 and 390 px, work in between and look right with one garden. Only clips and images from R2 come from another domain.
+
+### Phase 7: Species
+
+- Album of all species and a page per species, with the placeholder drawings.
+
+✅ All 41 species are listed and each has a page. Replacing a drawing means replacing one file.
+
+### Phase 8: Two gardens
+
+- Garden names, filter and labels, and the Gardens page. A garden is a Blink account.
+
+✅ With one account the app looks as it did after phase 7. A second account appears with the right name and colour, with no code change other than the list of garden colours.
+
+### Phase 9: Statistics
+
+- Read-only views in Supabase and the Statistics page.
+
+✅ The totals match the number of visits on `/`. Pages with little data still make sense.
+
+### Phase 10: Review and corrections
+
+- Review page for doubtful clips. Needs a decision first on how corrections are saved and protected.
+
+✅ A corrected species shows everywhere and survives `reprocess.py`. Without the code, nothing can be changed.
+
+### Phase 11: Drawings
+
+- Own drawings for the species. Needs a decision first on how they are made, without AI services at runtime. Acceptance criteria follow from that decision.
+
 ### Evaluating over time
 
 - Label local clips in `testdata/labels.csv` (`file, has_bird, species`) as they come in.
@@ -438,27 +475,19 @@ Not part of the phases above. No fixed order.
 - **Save rejected clips:** keep the video or a thumbnail of rejected clips for about 30 days, to find missed birds and tune thresholds. These may show people, so they need a separate private bucket with a lifecycle rule.
 - **Person filter:** don't publish clips with a person in them. YOLO often calls a close-up bird a person, so this needs more than a simple check.
 - **Clustering:** group similar or returning birds using the embeddings.
-- **Corrections:** let users fix the species, which also builds a labelled dataset.
 - **Local storage:** `LocalStorageClipSource` for a Sync Module 2 with USB stick, to work without a subscription.
 - **Notifications:** send a message when a species is seen for the first time, or again after a long absence.
-- **Statistics:** species per day or season, busiest hours.
 - **Season prior:** use the time of year to improve species scores.
 - **Lighter runtime:** run the models through ONNX to avoid installing PyTorch.
 - **Retention:** remove old clips automatically when R2 fills up.
-- **Design:** visual style for the web app.
 
 With the data already stored:
 
-- **Species page:** first and last sighting, best photos, usual hours and all visits of one species.
-- **Life list:** all species on the list as a collection, with the ones not seen yet greyed out.
-- **Day summary:** number of visits and species today, and the time of the first bird.
 - **Activity heatmap:** hour of day against month, per species. Needs a few months of data.
-- **First and last bird of the day:** compared with sunrise and sunset, calculated without an API.
 - **Best shots:** a gallery of the sharpest or most confident crops.
 - **Who visits together:** species that share a clip or follow each other.
 - **Bird box on the video:** draw the detection box and species name while a clip plays.
 - **More like this:** similar clips by embedding, also useful to spot wrong names.
-- **Doubtful clips:** list clips where the top 2 species score close together, to check first. Goes well with corrections.
 
 With extra data or parts:
 
