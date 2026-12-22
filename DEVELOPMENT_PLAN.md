@@ -135,11 +135,11 @@ Worker secrets live in GitHub Actions Secrets, web variables in Vercel. Nothing 
 
 ```json
 [
-  { "id": "home", "username": "x@example.com", "password": "...", "enabled": true }
+  { "id": "home", "enabled": true }
 ]
 ```
 
-`id` is a stable slug, used as database key and in R2 paths. It is publicly visible. To add an account: add an entry, run `bootstrap_auth.py` locally for it, done.
+`id` is a stable slug, used as database key and in R2 paths. It is publicly visible. The Blink username and password are not stored anywhere; `bootstrap_auth.py` asks for them. To add an account: add an entry, run `bootstrap_auth.py` locally for it, done.
 
 ### Tunables (env, defaults in `config.py`)
 
@@ -162,11 +162,11 @@ All values are starting points. Tune them as real clips come in.
 
 Blink requires 2FA on first login, which CI can't answer.
 
-1. `bootstrap_auth.py --account home` runs locally, logs in with `blinkpy`, asks for the 2FA code and writes the auth state (tokens + hardware ID) to `blink_auth_state`.
-2. Each run loads that state and logs in with `no_prompt=True`.
-3. **Save the state directly after login**, before touching any clips, and again whenever `blinkpy` refreshes the token. `blinkpy` refreshes at every startup and does not trigger its callback for that one, so save explicitly. A crash later in the run must never lose a new token.
-4. **Remove `username` and `password` before saving.** `blinkpy` includes both in its state. Merge them back from `BLINK_ACCOUNTS` when loading.
-5. If Blink asks for 2FA, set `auth_status = 'needs_login'` and skip the account in later runs until `bootstrap_auth.py` resets it. `blinkpy` falls back to a full login when a refresh fails, so retrying every 2 hours means repeated login attempts. After 3 consecutive other login failures, do the same.
+1. `bootstrap_auth.py --account home` runs locally, asks for the username, password and 2FA code, and writes the auth state (tokens + hardware ID) to `blink_auth_state`.
+2. Each run loads that state and **only refreshes the token**. It never does a password login, so it can't trigger 2FA codes. `blinkpy`'s own `startup()` falls back to a password login, so don't use it in the worker.
+3. **Save the new state directly after the refresh**, before touching any clips. A crash later in the run must never lose a new token.
+4. **Never save `username` or `password`.** `blinkpy` includes both in its state, so save a fixed list of fields.
+5. After 3 consecutive failed refreshes, set `auth_status = 'needs_login'` and skip the account until `bootstrap_auth.py` resets it.
 6. One failing account never blocks the others. The job finishes the rest and then exits with an error, so GitHub sends a mail.
 
 `blink_auth_state` has RLS without public policies. Pin `blinkpy` to an exact version and describe how to update it in the README.
@@ -369,7 +369,7 @@ The camera has only been running since 21 December 2026, so there is little test
 
 ### Phase 0: Blink spike
 
-- Minimal `bootstrap_auth.py` and a manual workflow that logs in, lists clips and downloads one recent clip without saving it anywhere or logging details.
+- `bootstrap_auth.py` and a manual workflow (`spike.yml`, removed after this phase) that logs in, lists clips and downloads one recent clip without saving it anywhere or logging details.
 - Needs the Supabase project with `blink_accounts` and `blink_auth_state`.
 - `download_samples.py`, so clips can be collected locally from day one.
 
