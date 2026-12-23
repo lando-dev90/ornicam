@@ -207,6 +207,7 @@ After a change to the list, the model or the thresholds, name the stored clips a
 cd worker
 uv run scripts/reprocess.py        # clips with an older model or list
 uv run scripts/reprocess.py --all  # everything, needed after changing a threshold
+uv run scripts/reprocess.py --since 2026-12-22T08:00  # only clips from this UTC time
 ```
 
 It reads the videos from R2 and doesn't need Blink. The 17 clips of 22 December 2026 took about 30 seconds.

@@ -170,7 +170,7 @@ class Database:
                     "id": f"gt.{rows[-1]['id'] if rows else 0}",
                     "order": "id.asc",
                     "limit": "1000",
-                    "select": "id,video_key,model_versions",
+                    "select": "id,recorded_at,video_key,model_versions",
                 },
             )
             if not page:

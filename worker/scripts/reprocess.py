@@ -9,6 +9,7 @@ import asyncio
 import sys
 import tempfile
 from collections import Counter
+from datetime import UTC, datetime
 from pathlib import Path
 
 import aiohttp
@@ -61,6 +62,12 @@ async def reprocess(args: argparse.Namespace) -> bool:
         ids = await db.sync_species(classifier.species)
         for account_id in accounts:
             rows = await db.accepted_clips(account_id)
+            if args.since:
+                rows = [
+                    r
+                    for r in rows
+                    if datetime.fromisoformat(r["recorded_at"]) >= args.since
+                ]
             if not args.all:
                 rows = [r for r in rows if r["model_versions"] != versions]
             for row in rows[: args.limit]:
@@ -95,6 +102,11 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--account", help="account id; default is all enabled ones")
     parser.add_argument("--limit", type=int, help="maximum clips per account")
+    parser.add_argument(
+        "--since",
+        type=lambda s: datetime.fromisoformat(s).replace(tzinfo=UTC),
+        help="only clips recorded from this UTC time, like 2026-12-22T08:00",
+    )
     parser.add_argument(
         "--all", action="store_true", help="also clips that are up to date"
     )

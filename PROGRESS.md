@@ -64,7 +64,9 @@ To do by the owner:
 - **Safari on iOS** sends the click of the tap that starts a video after the video has started. The player ignores that click, otherwise the video pauses at once. The owner confirmed playback on an iPhone.
 - **Without JavaScript** Next.js keeps streamed content hidden. A `<noscript>` style in `layout.tsx` shows it, so the filter form works. It depends on the `S:` ids that React gives those parts, so check it after a Next.js upgrade.
 - **Purple light at dusk and dawn** makes robins look like tropical birds. That causes unknown crops and names under "Not on our list", but no clip lost its species.
-- **Preprocessing:** padding, squashing or colour-correcting the crops was not better than WingCLIP's own preprocessing (177 crops, each variant had 1 or more wrong clips).
+- **Camera quality:** the owner set the camera to its best quality on 22 December 2026. Clips from 08:05 UTC that day are 1080p at about 1.8 Mbit/s; before that 720p at 0.1 to 0.3 Mbit/s.
+- **Preprocessing:** crops are padded to a square since 23 December 2026, because WingCLIP only looks at the centre square. On 10 best-quality clips padding gets 99 of 100 crops right instead of 79, and all 10 clips instead of 9. On the 13 older clips it gets 133 of 146 crops right instead of 127, but clip 19 turns from robin into chaffinch.
+- **Don't reprocess clips from before 22 December 2026, 08:00 UTC:** they keep their names from before padding. Use `reprocess.py --since 2026-12-22T08:00`.
 - **Outside the list:** with the true species removed from the list, a margin of 0.05 catches 147 of 177 crops. It wrongly rejects 13 of 177 when the species is on the list.
 
 ## Decisions

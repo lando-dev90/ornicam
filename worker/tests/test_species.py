@@ -1,7 +1,8 @@
 import numpy as np
 import yaml
+from PIL import Image
 
-from birdcam.classify import CropResult, match
+from birdcam.classify import PADDING, CropResult, match, pad_to_square
 from birdcam.config import SPECIES_FILE, Settings
 from birdcam.species import Species, load_species
 from birdcam.vote import vote
@@ -14,6 +15,13 @@ LIST = [Species("Parus major", "koolmees"), Species("Pica pica", "ekster")]
 def crop(species, conf, outside=None):
     scores = np.array([conf, 1 - conf] if species != "Pica pica" else [1 - conf, conf])
     return CropResult(species, conf, scores, np.array([1.0, 0.0]), outside)
+
+
+def test_padding_keeps_the_whole_crop():
+    padded = pad_to_square(Image.new("RGB", (90, 30), "red"))
+    assert padded.size == (90, 90)
+    assert padded.getpixel((45, 0)) == PADDING
+    assert padded.getpixel((0, 45)) == padded.getpixel((89, 45)) == (255, 0, 0)
 
 
 def test_match_picks_from_our_list():

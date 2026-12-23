@@ -314,7 +314,7 @@ Supabase pauses free projects after a week of inactivity. The cron writes keep t
 
 ### 9.4 Species
 
-- Crop each detection with a 15% margin and apply the WingCLIP preprocessing.
+- Crop each detection with a 15% margin, pad it to a square and apply the WingCLIP preprocessing. Without padding, that only keeps the centre square and can cut off the head.
 - Compare the embedding with the rows of the supplied text matrix that belong to `species_be.yaml`, matched on scientific name through `labels.json`.
 - Score = `softmax(cosine / SOFTMAX_TEMP)` over those rows. Without a temperature, cosine scores are so close together that every species ends up near 1/N. `0.01` is the usual CLIP scale and tends to be overconfident; calibrate it once there are enough labelled clips.
 - **Birds outside the list:** also find the best match among all 11,167 species. If that species is not in the list and clearly beats the best candidate, mark the crop unknown and log the name. This shows which species to add.

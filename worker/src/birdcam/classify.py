@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from typing import Any, Protocol
 
 import numpy as np
+from PIL import ImageOps
 from PIL.Image import Image
 
 from birdcam.config import SPECIES_FILE, Settings
@@ -25,6 +26,9 @@ FILES = {
 }
 
 
+PADDING = (122, 116, 104)  # the mean colour the model was trained with
+
+
 @dataclass(frozen=True)
 class CropResult:
     species: str | None  # scientific name, None when the bird is not on our list
@@ -42,8 +46,14 @@ class Embedder(Protocol):
     def embed(self, images: list[Image]) -> np.ndarray: ...
 
 
+def pad_to_square(image: Image) -> Image:
+    """The model only looks at the centre square, which can cut off the head."""
+    side = max(image.size)
+    return ImageOps.pad(image.convert("RGB"), (side, side), color=PADDING)
+
+
 class WingClip:
-    version = f"wingclip-0.3@{REVISION[:7]}"
+    version = f"wingclip-0.3@{REVISION[:7]}+pad"
 
     def __init__(self) -> None:
         import timm
@@ -67,7 +77,7 @@ class WingClip:
     def embed(self, images: list[Image]) -> np.ndarray:
         import torch
 
-        batch = torch.stack([self._prepare(i.convert("RGB")) for i in images])
+        batch = torch.stack([self._prepare(pad_to_square(i)) for i in images])
         with torch.inference_mode():
             output = self._model["proj"](self._model["visual"](batch))
             return torch.nn.functional.normalize(output, dim=-1).numpy()
