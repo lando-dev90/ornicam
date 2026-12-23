@@ -773,6 +773,7 @@ main {
 }
 
 .strip button > img {
+  grid-area: 1 / 1;
   width: 100%;
   height: auto;
   aspect-ratio: 16 / 10;
@@ -789,6 +790,26 @@ main {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+}
+
+/* Lies over the bottom of the thumbnail. */
+.strip .clip-progress {
+  display: block;
+  grid-area: 1 / 1;
+  place-self: end stretch;
+  height: 6px;
+  margin: 0 8px 8px;
+  overflow: hidden;
+  background: rgb(251 247 234 / 65%);
+  border-radius: 3px;
+}
+
+.strip .clip-progress span {
+  display: block;
+  height: 100%;
+  background: var(--robin);
+  transform: scaleX(0);
+  transform-origin: left;
 }
 
 .strip span img {
@@ -1335,6 +1356,10 @@ dl.facts {
   .hopping img {
     animation: none;
   }
+
+  .strip {
+    scroll-behavior: auto !important; /* the phone rule comes later */
+  }
 }
 
 /* ---------- Smaller screens ---------- */
@@ -1562,6 +1587,7 @@ dl.facts {
     display: flex;
     padding-bottom: 6px;
     overflow-x: auto;
+    scroll-behavior: smooth;
   }
 
   .strip li {
