@@ -73,7 +73,7 @@ export function formatMoment(iso: string | null): string {
   return iso ? capitalize(formatRecentMoment(iso)) : "Nog nooit";
 }
 
-/** Whether something happened in the last three hours. The worker runs every two hours. */
+/** Whether something happened in the last three hours. The worker runs every hour in the daytime. */
 export function isRecent(iso: string): boolean {
   return Date.now() - Date.parse(iso) < 3 * 3_600_000;
 }

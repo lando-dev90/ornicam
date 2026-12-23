@@ -2,7 +2,8 @@ name: Ingest
 
 on:
   schedule:
-    - cron: "17 */2 * * *"
+    # Only a backup: Supabase starts this workflow every hour (see the README).
+    - cron: "47 3-18/3 * * *"
   workflow_dispatch:
     inputs:
       account:

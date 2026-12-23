@@ -42,7 +42,7 @@ Keep the clip source behind an interface (`ClipSource`). Only build `CloudClipSo
 ## 3. Architecture
 
 ```
- GitHub Actions (cron, every 2 hours)
+ GitHub Actions (every hour, 4:00 to 21:00)
  ┌───────────────────────────────────────────────────────────┐
  │ Python worker, per Blink account:                         │
  │   1. load auth state, log in, save refreshed state        │
@@ -343,7 +343,7 @@ Matkop and glanskop look nearly identical. Expect mistakes between them.
 
 ### `ingest.yml`
 
-- `schedule` every 2 hours (`17 */2 * * *`) and `workflow_dispatch` with `account`, `since`, `limit` and `dry_run`.
+- Started every hour from 4:00 to 21:00 Belgian time by a `pg_cron` job in Supabase, with a GitHub `schedule` every 3 hours as backup. `workflow_dispatch` has `account`, `since`, `limit` and `dry_run`.
 - `concurrency: { group: ingest, cancel-in-progress: false }`, timeout 20 minutes.
 - Job summary: clips found, accepted, rejected, failed and still pending, per account.
 
@@ -363,7 +363,7 @@ Runs `python -m birdcam.health` once a day and fails, so GitHub sends a mail, wh
 ### Limits
 
 - The repo is public, so minutes on standard runners are free.
-- Scheduled runs may start late or be skipped. The watermark and lookback cover that.
+- GitHub skips many scheduled runs, so Supabase starts the workflows. The watermark and lookback cover that.
 - GitHub disables schedules in public repos after 60 days without repository activity. Any commit prevents this; the README explains how to re-enable them.
 - GitHub's terms limit hosted runners to work related to the repo's software project. A small hobby pipeline is a grey area, which is one reason to keep the worker portable.
 

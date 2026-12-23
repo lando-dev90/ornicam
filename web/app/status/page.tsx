@@ -36,7 +36,7 @@ async function Status() {
       <div className="intro">
         <h1>{title(accounts)}</h1>
         <p>
-          Elke twee uur halen we nieuwe clips op.
+          Tussen 4 en 21 uur halen we elk uur nieuwe clips op.
           {lastRun &&
             ` De laatste keer was ${formatRecentDay(dayOf(lastRun))} om ${formatClock(lastRun)}.`}
         </p>

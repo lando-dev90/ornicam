@@ -15,7 +15,7 @@ A Blink camera at a bird feeder, a worker that finds and names the birds, and a 
 - **Status**, under "Schuurtje" in the menu: Blink login, last run, newest clip, and the number of clips with a bird, without a bird, waiting and failed.
 - Search engines are asked not to index the site.
 
-**Worker** (GitHub Actions, scheduled every 2 hours)
+**Worker** (GitHub Actions, every hour from 4:00 to 21:00)
 
 - Fetches new clips from one or more Blink accounts, without duplicates. An interrupted run continues in the next one.
 - Keeps only clips with a bird. Rejected clips are not stored, only their score.
@@ -24,7 +24,7 @@ A Blink camera at a bird feeder, a worker that finds and names the birds, and a 
 - Retries network problems, tries a broken clip 3 times, and stops uploading at 8 GB to stay in the free tier.
 - All models run inside the worker. No AI services are called.
 
-**Daily check** (GitHub Actions, scheduled every morning)
+**Daily check** (GitHub Actions, every morning)
 
 - Fails, so GitHub sends a mail, when a new Blink login is needed, no clip came in for 3 days, storage is above 7 GB, or Supabase or R2 can't be reached.
 
@@ -134,9 +134,33 @@ gh workflow run ingest.yml -f dry_run=true -f limit=5  # analyse only, save noth
 
 Locally: `uv run python -m birdcam.main --dry-run --limit 5` in `worker/`.
 
-The schedule runs every 2 hours. The first real run took 171 seconds for 27 clips, plus about 40 seconds to set up.
+The first real run took 171 seconds for 27 clips, plus about 40 seconds to set up.
 
 A clip that fails is tried 3 times and then stays on status `error`. To try again: `update clips set attempts = 0 where status = 'error';`
+
+## Schedule
+
+Two `pg_cron` jobs in Supabase start the workflows, because GitHub skips many scheduled runs:
+
+- `ingest.yml` every hour from 4:00 to 21:00 Belgian time. At night it is too dark for birds.
+- `daily.yml` every morning, at 7:30 in winter and 8:30 in summer.
+
+The `schedule` in the workflows is only a backup. When both start the daily check, a problem can give two mails.
+
+The jobs need a GitHub token:
+
+1. Create a [fine-grained token](https://github.com/settings/personal-access-tokens/new) with access to only this repo, and the repository permission **Actions: Read and write**.
+2. Save it in the Supabase dashboard: open the project `ornicam` (not the Integrations page of the organisation), then Integrations > Vault. Add it as a secret with the name `github_actions_token`. Never put it in a migration or in the repo.
+3. Test it in the SQL editor: `select private.run_workflow('ingest.yml');`. Then `gh run list --workflow ingest.yml` shows a new run.
+
+When the token expires, create a new one and replace the value of the secret. To see what went wrong:
+
+```sql
+select status, return_message, start_time from cron.job_run_details order by start_time desc limit 10;
+select status_code, content, error_msg, created from net._http_response order by created desc limit 10;
+```
+
+The second table is GitHub's answer, kept for a few hours. 401 means the token is wrong or expired.
 
 ## When something stops working
 
@@ -149,7 +173,9 @@ A clip that fails is tried 3 times and then stays on status `error`. To try agai
 
 To see it fail: `gh workflow run daily.yml -f stale_days=0` or `-f warn_bucket_gb=0`.
 
-**Schedules are off.** GitHub disables them after 60 days without activity in the repo, and the daily check stops too. GitHub mails a warning first. Any commit prevents it. To turn them on again:
+**Runs don't start.** Check the token and the jobs, see "Schedule".
+
+**Workflows are off.** GitHub disables workflows with a schedule after 60 days without activity in the repo. Supabase can't start them then either, so the daily check stops too. GitHub mails a warning first. Any commit prevents it. To turn them on again:
 
 ```sh
 gh workflow enable ingest.yml

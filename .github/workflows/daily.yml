@@ -2,6 +2,7 @@ name: Daily check
 
 on:
   schedule:
+    # Only a backup: Supabase starts this workflow every morning (see the README).
     - cron: "43 7 * * *"
   workflow_dispatch:
     inputs:

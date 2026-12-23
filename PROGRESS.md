@@ -2,7 +2,7 @@
 
 Where the project stands and what to know before continuing. What the project does is listed in the [README](README.md#what-it-does). Scope and phases are in [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md), setup and commands in [README.md](README.md). Update this file at the end of each phase.
 
-Last updated: 22 December 2026.
+Last updated: 23 December 2026.
 
 ## Status
 
@@ -10,8 +10,8 @@ Last updated: 22 December 2026.
 |---|---|
 | 0. Blink spike | Works on GitHub Actions. Open: confirm at least a day later (after 23 December 2026, 14:30) that runs still work without a new 2FA code. The scheduled ingest runs prove this too. |
 | 1. Setup | Done |
-| 2. Ingest and bird detection | Done, scheduled every 2 hours (see below) |
-| 3. Species | Done, runs on GitHub Actions. Open: the owner checks the species, and no new bird has come in on Actions yet |
+| 2. Ingest and bird detection | Done, runs every hour from 4:00 to 21:00 (see "Schedule" in the README) |
+| 3. Species | Done, runs on GitHub Actions. Open: the owner checks the species |
 | 4. Web app | Done, live at https://ornicam.vercel.app |
 | 5. Hardening | Built: retries, daily check and README steps. Open: a week of scheduled runs without manual work (until about 29 December 2026) |
 | 6. Look and existing pages | Done and live. Open: the owner checks playback on an iPhone after the change of the play button |
@@ -20,10 +20,9 @@ Last updated: 22 December 2026.
 
 Phases 0 to 5 are built and live. What is left there is waiting for proof over time, and work for the owner.
 
-Not proven yet, as of 22 December 2026, 17:15:
+Not proven yet, as of 23 December 2026:
 
-- **No scheduled run has happened.** All runs so far were started by hand. Check with `gh run list --event schedule`.
-- **No new bird has come in on GitHub Actions** since the species code went live. Species ran on the 17 stored clips from a laptop.
+- **The hourly job has not run by itself with the token yet.** Started by hand from Supabase, both workflows ran and were green.
 - **Species accuracy is not measured,** because the labels are not filled in.
 
 ## Next steps
@@ -31,9 +30,9 @@ Not proven yet, as of 22 December 2026, 17:15:
 For the new look: start phase 8. For the earlier phases:
 
 1. Close phase 0: check that ingest runs from 23 December or later succeeded (`gh run list --workflow ingest.yml`). Then remove `spike.yml` and `spike.py`, and their section in the README.
-2. Check that scheduled runs happen, and that the first new bird on GitHub Actions gets a species.
+2. Check that the ingest runs every hour (`gh run list --workflow ingest.yml`).
 3. The owner fills in the `species` column in `worker/testdata/labels.csv`, with Dutch names such as `roodborst` and `koolmees`. Then `evaluate.py` can report species accuracy.
-4. Close phase 5: after a week, check that the scheduled runs of `ingest.yml` and `daily.yml` happened and were green. The backlog in the plan has ideas for later.
+4. Close phase 5: after a week, check that the runs of `ingest.yml` and `daily.yml` that Supabase started happened and were green. The backlog in the plan has ideas for later.
 
 To do by the owner:
 
@@ -42,16 +41,17 @@ To do by the owner:
 
 ## What exists
 
-- **Supabase:** project `ornicam`, ref `hbbazmvnnonvuqjlksqs`, Frankfurt, free plan. All four migrations are applied. The `visits` view bundles clips; it and the `species_*` views are computed on the fly, so reprocessing needs no extra step. Other projects in the same organisation are unrelated; don't touch them.
+- **Supabase:** project `ornicam`, ref `hbbazmvnnonvuqjlksqs`, Frankfurt, free plan. All five migrations are applied. Two `pg_cron` jobs start the workflows. The `visits` view bundles clips; it and the `species_*` views are computed on the fly, so reprocessing needs no extra step. Other projects in the same organisation are unrelated; don't touch them.
 - **R2:** bucket `ornicam`, public through `r2.dev`. The token only reaches this bucket.
 - **GitHub:** all secrets are set, including the five for R2. The local `.env` has the same values, and `web/.env.local` has the publishable key.
 - **Vercel:** project `ornicam` in the personal team, deploys on every push to `main`. The three web variables are set. Preview deployments need a Vercel login, the production site doesn't.
 - **Workflows:** `ingest.yml`, `daily.yml`, `ci.yml`, and `spike.yml` until phase 0 is closed.
-- **Stored now:** 17 clips in 5 visits: 13 clips with a robin, 4 with a great tit.
+- **Stored now:** 23 clips with a bird, on 23 December 2026. The first new birds on GitHub Actions, 6 clips, came in that day.
 - **First real run:** 27 clips, 17 accepted, 10 rejected, about 8 MB stored. A second run added no duplicates.
 
 ## Findings
 
+- **GitHub schedules:** GitHub skipped most scheduled runs: 2 of about 10 ran in the first 19 hours. It sends no mail for a run that never starts.
 - **Blink login:** the worker only refreshes tokens and never uses the password. Each refresh replaces the saved token, so don't run local Blink scripts while a workflow is running.
 - **Blink outages:** network problems are retried and don't count as a failed login. A refused refresh does count; `blinkpy` doesn't tell a refusal from a server error at Blink.
 - **Blink API:** listing works through the v4 endpoint of `blinkpy` 0.26.0. Older versions silently return no new clips. Auto Delete is set to 30 days.
