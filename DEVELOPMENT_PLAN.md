@@ -271,7 +271,7 @@ create index on detections (clip_id);
 
 **RLS:** enable it on every table. Public `select` on `cameras` and `species`, on `clips` where `status = 'accepted'`, and on `clip_species` and `detections` of accepted clips. No public access to `blink_accounts` and `blink_auth_state`. Column grants on `clips` hide `source_ref`, `error`, `attempts` and `embedding`, so the web app must name its columns instead of using `select *`.
 
-**Visits:** the view `visits` bundles accepted clips, see section 11. It runs with the rights of the reader, so RLS applies. `species_stats`, `species_hours` and `species_photos` build on it in the same way, for the species pages. A visit counts for every species seen in it.
+**Visits:** the view `visits` bundles accepted clips, see section 11. It runs with the rights of the reader, so RLS applies. `species_stats`, `species_hours` and `species_photos` build on it in the same way, for the species pages, and `visit_hours`, `visit_weeks` and `visit_days` for the statistics. A visit counts for every species seen in it.
 
 **Status page:** it needs data that RLS hides, so expose two read-only views that run with owner rights: `account_status` (id, display name, auth status, last run, newest clip) and `clip_status_counts` (count per account and status). Supabase's security advisor reports these views as errors ("Security Definer View"); that is expected.
 
@@ -373,6 +373,7 @@ Next.js App Router with server components and the Supabase client using the publ
 - `/clips/[id]`: plays the whole visit from this clip on, clip after clip, with all species in the clip, top 3, detections.
 - `/species`: the album. Seen species with visits, clips and last sighting, the others in grey. Filter and sorting are in the URL.
 - `/species/[id]`: facts, best photos (at most one per visit), visits per hour and the latest visits of one species.
+- `/statistics`: totals, visits per hour, the last 10 weeks, the first and last bird of the last 14 days against sunrise and sunset, and visits per species. The first bird of the first day is left out, because the camera started during that day. The last bird of today is left out, because the day is not over.
 - `/status`: last run and login status per account, clip counts per status.
 
 Fonts and images are served by the app. Bird drawings are in `web/public/birds/`, named after the scientific name; to add or replace one, only change the file and build again. `web/lib/bird-art.ts` picks a grey shape for the other species.
@@ -444,7 +445,9 @@ Phases 6 to 11 give the web app its new look and the pages that go with it. The 
 
 ### Phase 8: Two gardens
 
+- Parked on 26 December 2026, until there is a second garden.
 - Garden names, filter and labels, and the Gardens page. A garden is a Blink account.
+- Split the charts on the Statistics page per garden; its views don't have the account yet.
 
 ✅ With one account the app looks as it did after phase 7. A second account appears with the right name and colour, with no code change other than the list of garden colours.
 

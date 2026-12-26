@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { Bars } from "@/app/ui/bars";
 import { BirdPicture } from "@/app/ui/bird-picture";
 import { Eggs } from "@/app/ui/eggs";
 import { Waiting } from "@/app/ui/message";
@@ -19,6 +20,7 @@ import {
   formatShortDay,
   plural,
 } from "@/lib/format";
+import { busiestHours, hourBars } from "@/lib/hours";
 
 export const metadata: Metadata = { title: "Soort" };
 
@@ -133,40 +135,16 @@ function Photos({ photos, name }: { photos: Data["photos"]; name: string }) {
   );
 }
 
-const ENOUGH_VISITS = 10; // before that, the busiest hours mean little
-
 function Hours({ hours }: { hours: Data["hours"] }) {
-  const counts = new Map(hours.map((h) => [h.hour, h.visits]));
-  const count = (hour: number) => counts.get(hour) ?? 0;
-  const start = Math.min(7, hours[0].hour);
-  const end = Math.max(17, hours.at(-1)!.hour);
-  const shown = Array.from({ length: end - start + 1 }, (_, i) => start + i);
-  const highest = Math.max(...hours.map((h) => h.visits));
-  const total = hours.reduce((sum, h) => sum + h.visits, 0);
-  const twoHours = (hour: number) => count(hour) + count(hour + 1);
-  const busiest = shown.slice(0, -1).reduce((a, b) => (twoHours(b) > twoHours(a) ? b : a));
+  const busiest = busiestHours(hours);
   return (
     <section className="card padded species-hours">
       <h2>Vaste uren</h2>
       <p>
-        {total >= ENOUGH_VISITS && `Vooral tussen ${busiest} en ${busiest + 2} uur. `}
+        {busiest && `Vooral tussen ${busiest} uur. `}
         Aantal bezoeken per uur.
       </p>
-      <ol className="hour-bars">
-        {shown.map((hour) => (
-          <li key={hour}>
-            <span className="hour">{hour}u</span>
-            <span className="column">
-              {count(hour) > 0 && (
-                <>
-                  {count(hour)}
-                  <span style={{ height: `${(count(hour) / highest) * 85}%` }} />
-                </>
-              )}
-            </span>
-          </li>
-        ))}
-      </ol>
+      <Bars bars={hourBars(hours)} />
     </section>
   );
 }

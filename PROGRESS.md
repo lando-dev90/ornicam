@@ -16,15 +16,17 @@ Last updated: 26 December 2026.
 | 5. Hardening | Built: retries, daily check and README steps. Open: a week of scheduled runs without manual work (until about 29 December 2026) |
 | 6. Look and existing pages | Done and live. The owner confirmed playback on an iPhone |
 | 7. Species | Done and live |
-| 8 to 11 | Not started. See the plan; 10 and 11 need a decision first |
+| 8. Two gardens | Parked until there is a second garden |
+| 9. Statistics | Done and live. Open: the owner checks the page |
+| 10 and 11 | Not started. Both need a decision first, see the plan |
 
-Phases 0 to 7 are built and live. Only phase 5 is still open, waiting for a full week of runs.
+Phases 0 to 7 are built and live. Phase 5 is still waiting for a full week of runs. Phase 9 is live.
 
 Since 23 December 2026 Supabase has started the ingest every hour and the daily check every day, and all those runs were green (checked on 26 December).
 
 ## Next steps
 
-For the new look: start phase 8. For phase 5: after 29 December, check that the runs of `ingest.yml` and `daily.yml` that Supabase started happened and were green (`gh run list --workflow ingest.yml`). The backlog in the plan has ideas for later.
+For the new look: phase 10, after a decision on how corrections are saved and protected. For phase 5: after 29 December, check that the runs of `ingest.yml` and `daily.yml` that Supabase started happened and were green (`gh run list --workflow ingest.yml`). The backlog in the plan has ideas for later.
 
 To do by the owner:
 
@@ -32,7 +34,7 @@ To do by the owner:
 
 ## What exists
 
-- **Supabase:** project `ornicam`, ref `hbbazmvnnonvuqjlksqs`, Frankfurt, free plan. All six migrations are applied. Two `pg_cron` jobs start the workflows. The `visits` view bundles clips; it and the `species_*` views are computed on the fly, so reprocessing needs no extra step. Other projects in the same organisation are unrelated; don't touch them.
+- **Supabase:** project `ornicam`, ref `hbbazmvnnonvuqjlksqs`, Frankfurt, free plan. All seven migrations are applied. Two `pg_cron` jobs start the workflows. The `visits` view bundles clips; it and the `species_*` views are computed on the fly, so reprocessing needs no extra step. Other projects in the same organisation are unrelated; don't touch them.
 - **R2:** bucket `ornicam`, public through `r2.dev`. The token only reaches this bucket.
 - **GitHub:** all secrets are set, including the five for R2. The local `.env` has the same values, and `web/.env.local` has the publishable key.
 - **Vercel:** project `ornicam` in the personal team, deploys on every push to `main`. The three web variables are set. Preview deployments need a Vercel login, the production site doesn't.
@@ -64,6 +66,7 @@ To do by the owner:
 
 ## Decisions
 
+- The Statistics page is called "Het voederhuisje in cijfers", not "De winter in cijfers" as in the design, because it covers all seasons. The charts use one colour until phase 8.
 - Accepted clips are public, although the camera also films a neighbouring house and the garden. The owner accepts this for now and keeps an eye on it.
 - Rejected clips are not saved, only their score (backlog).
 - Clips are bundled into visits by species and time. The app can't tell two birds of the same species apart.

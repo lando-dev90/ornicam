@@ -279,6 +279,10 @@ main {
 }
 
 @media (min-width: 900px) {
+  .narrow-only {
+    display: none;
+  }
+
   .menu a:not(.shed) svg {
     display: none;
   }
@@ -1205,6 +1209,10 @@ dl.facts {
   border-radius: 6px 6px 0 0;
 }
 
+.moss .column span {
+  background: #6b8a30; /* the colour of the first garden */
+}
+
 .species-visits ul {
   display: grid;
   gap: 10px;
@@ -1245,6 +1253,183 @@ dl.facts {
 .visit-row .card-title {
   min-width: 190px;
   font-size: 24px;
+}
+
+/* ---------- Statistics ---------- */
+
+.totals {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px 24px;
+  margin: 0;
+}
+
+.totals div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.totals dt {
+  font-weight: 500;
+}
+
+.totals dd {
+  margin: 0;
+  font: 400 60px/1.05 var(--font-display);
+}
+
+.charts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.charts > .card,
+.per-species {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.charts h2,
+.per-species h2 {
+  font-size: 34px;
+}
+
+.charts details {
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+.charts summary {
+  width: fit-content;
+  min-height: 44px;
+  line-height: 44px;
+  font-weight: 800;
+  text-decoration: underline;
+  cursor: pointer;
+  list-style: none;
+}
+
+.charts summary::-webkit-details-marker {
+  display: none;
+}
+
+/* A dot per day, above the line when the bird came before the sun. */
+.sun-days {
+  display: flex;
+  margin-top: 14px;
+  padding: 0;
+  font-size: 15px;
+  text-align: center;
+  list-style: none;
+}
+
+.sun-days li {
+  flex: 1;
+  min-width: 0;
+}
+
+.sun-plot {
+  position: relative;
+  height: 180px;
+  border: solid transparent; /* room for the numbers */
+  border-width: 28px 0;
+}
+
+.sun-plot > * {
+  position: absolute;
+}
+
+.sun-line {
+  right: 0;
+  left: 0;
+  height: 4px;
+  margin-bottom: -2px;
+  background: var(--ochre);
+}
+
+.stem {
+  left: calc(50% - 1px);
+  width: 2px;
+  background: #b59d6b;
+}
+
+.dot-mark {
+  left: calc(50% - 7px);
+  width: 14px;
+  height: 14px;
+  margin-bottom: -7px;
+  background: var(--ink);
+  border-radius: 50%;
+}
+
+/* At the edge of the chart, where no dot of another day is in the way. */
+.dot-label {
+  bottom: 100%;
+  left: 50%;
+  margin-bottom: 9px;
+  font-weight: 800;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.dot-label.below {
+  bottom: 0;
+  margin-bottom: -30px;
+}
+
+.sun-days li:first-child:not(:last-child) .dot-label {
+  left: 0;
+  transform: none;
+}
+
+.sun-days li:last-child:not(:first-child) .dot-label {
+  right: 0;
+  left: auto;
+  transform: none;
+}
+
+.today .dot-mark {
+  background: var(--robin);
+}
+
+.today .dot-label {
+  color: var(--robin);
+}
+
+.per-species ul {
+  display: grid;
+  margin-top: 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.per-species li a {
+  display: grid;
+  grid-template-columns: 44px 170px minmax(0, 1fr) 46px;
+  gap: 16px;
+  align-items: center;
+  min-height: 52px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.per-species li img {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+}
+
+.per-species li b {
+  text-align: right;
+}
+
+.per-species .length {
+  min-width: 6px;
+  height: 18px;
+  background: #6b8a30;
+  border-radius: 6px;
 }
 
 /* ---------- Status ---------- */
@@ -1489,8 +1674,15 @@ dl.facts {
   .day-head h2,
   .block > h2,
   .species-hours h2,
+  .charts h2,
+  .per-species h2,
   .accounts h2 {
     font-size: 28px;
+  }
+
+  .charts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
   }
 
   .wide-only {
@@ -1631,6 +1823,29 @@ dl.facts {
 
   .padded {
     padding: 18px 16px;
+  }
+
+  .totals {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .totals dd {
+    font-size: 40px;
+  }
+
+  /* Not enough room for a date under every week. */
+  .weeks li:nth-last-child(even) .hour {
+    visibility: hidden;
+  }
+
+  .per-species li a {
+    grid-template-columns: 36px 96px minmax(0, 1fr) 34px;
+    gap: 10px;
+  }
+
+  .per-species li img {
+    width: 36px;
+    height: 36px;
   }
 
   .album-eggs {

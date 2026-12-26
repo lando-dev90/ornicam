@@ -387,6 +387,53 @@ export async function getSpeciesPage(id: string) {
   };
 }
 
+export const DAYS_SHOWN = 14;
+export const WEEKS_SHOWN = 10;
+
+/** Counts for the statistics page. Null when there are no visits at all. */
+export async function getStatistics() {
+  const supabase = await db();
+  const [total, unknown, clips, hours, weeks, firstDay, days, species] = await Promise.all([
+    queryVisits(supabase, {}, true),
+    queryVisits(supabase, { species: UNKNOWN }, true),
+    supabase.from("clips").select("id", { count: "exact", head: true }).eq("status", "accepted"),
+    supabase
+      .from("visit_hours")
+      .select("hour, visit_count")
+      .order("hour")
+      .overrideTypes<{ hour: number; visit_count: number }[], { merge: false }>(),
+    supabase
+      .from("visit_weeks")
+      .select("week, visit_count")
+      .order("week", { ascending: false })
+      .limit(WEEKS_SHOWN)
+      .overrideTypes<{ week: string; visit_count: number }[], { merge: false }>(),
+    supabase.from("visit_days").select("day").order("day").limit(1).maybeSingle(),
+    supabase
+      .from("visit_days")
+      .select("day, first_at, last_at")
+      .order("day", { ascending: false })
+      .limit(DAYS_SHOWN)
+      .overrideTypes<{ day: string; first_at: string; last_at: string }[], { merge: false }>(),
+    getSpecies(),
+  ]);
+  check(total.error ?? unknown.error ?? clips.error ?? hours.error);
+  check(weeks.error ?? firstDay.error ?? days.error);
+  if (!firstDay.data) return null;
+  return {
+    firstDay: firstDay.data.day as string,
+    visitCount: total.count ?? 0,
+    unknownCount: unknown.count ?? 0,
+    clipCount: clips.count ?? 0,
+    hours: (hours.data ?? []).map((h) => ({ hour: h.hour, visits: h.visit_count })),
+    weeks: new Map((weeks.data ?? []).map((w) => [w.week, w.visit_count])), // by Monday
+    days: new Map(
+      (days.data ?? []).map((d) => [d.day, { firstAt: d.first_at, lastAt: d.last_at }]),
+    ),
+    species: species.filter((s) => s.seen),
+  };
+}
+
 export async function getCameras(): Promise<{ id: number; name: string }[]> {
   const supabase = await db();
   const { data, error } = await supabase.from("cameras").select("id, name").order("name");

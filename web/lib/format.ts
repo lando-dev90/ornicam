@@ -95,6 +95,11 @@ export function formatPercent(value: number | null): string {
   return value === null ? "–" : `${Math.round(value * 100)}%`;
 }
 
+/** The day a number of days later, or earlier when negative. */
+export function addDays(day: string, count: number): string {
+  return new Date(Date.parse(day) + count * 86_400_000).toISOString().slice(0, 10);
+}
+
 /** Turn "2026-12-22" into the moment that day starts in Belgium, or null. */
 export function startOfDay(day: string, addDays = 0): string | null {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return null;
