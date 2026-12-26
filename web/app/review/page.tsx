@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
+import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
-import { BirdImage } from "@/app/ui/bird-picture";
 import { Waiting } from "@/app/ui/message";
 import { PageShell } from "@/app/ui/page-shell";
+import { birdArt } from "@/lib/bird-art";
 import { getReview } from "@/lib/data";
 import { capitalize, formatMoment, formatPercent, plural } from "@/lib/format";
 import { CODE_COOKIE } from "./code-cookie";
@@ -88,7 +89,7 @@ function ClipCard({
               name="species"
               value={guess.species.id}
             >
-              <BirdImage species={guess.species} size={48} />
+              <Image src={birdArt(guess.species.scientificName)} alt="" width={48} height={48} />
               <span>
                 <strong>{capitalize(guess.species.name)}</strong>
                 {formatPercent(guess.conf)} zeker
