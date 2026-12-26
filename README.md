@@ -14,7 +14,7 @@ A Blink camera at a bird feeder, a worker that finds and names the birds, and a 
 - **Page per species:** first and last sighting, number of visits and clips, best photos, visits per hour and the latest visits.
 - **Statistieken:** totals, visits per hour, week and species, and how the first and last bird of the day compare with sunrise and sunset. Every chart except the one per species is also there as a table.
 - **Status**, under "Schuurtje" in the menu: Blink login, last run, newest clip, and the number of clips with a bird, without a bird, waiting and failed.
-- **Nakijken**, linked from the status page: clips without a species. Whoever knows the shared code can name the bird, or undo that. The code is entered once per device.
+- **Nakijken**, linked from the status page and from visits with an unknown bird: clips without a species. Whoever knows the shared code can name the bird, or undo that. The code is entered once per device.
 - Search engines are asked not to index the site.
 
 **Worker** (GitHub Actions, every hour from 4:00 to 21:00)

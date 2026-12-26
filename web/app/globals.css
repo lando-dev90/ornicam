@@ -671,6 +671,11 @@ select.review-field {
   line-height: 1;
 }
 
+.visit-heading .button {
+  justify-self: start;
+  margin-top: 6px;
+}
+
 .visit-heading .other-names {
   color: inherit;
 }

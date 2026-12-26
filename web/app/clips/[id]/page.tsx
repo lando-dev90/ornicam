@@ -68,6 +68,11 @@ function Heading({ clip, clipCount }: { clip: Clip; clipCount: number }) {
         <span>{clip.camera}</span>
         <Eggs clips={clipCount} />
       </div>
+      {!clip.species.length && (
+        <Link href="/review" className="button light">
+          Herken jij deze vogel?
+        </Link>
+      )}
     </div>
   );
 }
