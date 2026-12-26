@@ -2,19 +2,30 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { BirdPicture } from "@/app/ui/bird-picture";
 import { Eggs } from "@/app/ui/eggs";
 import { Waiting } from "@/app/ui/message";
 import { PageShell } from "@/app/ui/page-shell";
 import { NamesOrGuess, speciesTitle } from "@/app/ui/species-names";
-import { type Clip, getPreviousVisit, getVisitClips, type Visit } from "@/lib/data";
+import {
+  type Clip,
+  getPreviousVisit,
+  getSpecies,
+  getVisitClips,
+  type SpeciesStats,
+  type Visit,
+} from "@/lib/data";
 import {
   capitalize,
   dayOf,
+  daysAgo,
   formatClock,
+  formatDay,
   formatMoment,
   formatPercent,
   formatRecentMoment,
   formatTime,
+  plural,
 } from "@/lib/format";
 import { VisitPlayer } from "./visit-player";
 
@@ -34,7 +45,11 @@ async function VisitContent({ params }: Pick<PageProps<"/clips/[id]">, "params">
   const { id } = await params;
   const clips = await getVisitClips(id);
   if (!clips.length) notFound();
-  const previous = await getPreviousVisit(clips[0].recordedAt);
+  const [previous, allSpecies] = await Promise.all([
+    getPreviousVisit(clips[0].recordedAt),
+    getSpecies(),
+  ]);
+  const stats = new Map(allSpecies.map((s) => [s.scientificName, s]));
 
   return (
     <VisitPlayer
@@ -48,6 +63,10 @@ async function VisitContent({ params }: Pick<PageProps<"/clips/[id]">, "params">
         clock: formatClock(clip.recordedAt),
         heading: <Heading clip={clip} clipCount={clips.length} />,
         guesses: <Guesses clip={clip} />,
+        about: clip.species.map(({ scientificName }) => {
+          const species = stats.get(scientificName);
+          return species && <AboutSpecies key={species.id} species={species} />;
+        }),
         detections: <Detections clip={clip} />,
       }))}
     >
@@ -94,6 +113,25 @@ function Guesses({ clip }: { clip: Clip }) {
         ))}
       </ol>
     </section>
+  );
+}
+
+function AboutSpecies({ species }: { species: SpeciesStats }) {
+  const { id, name, visitCount, seen } = species;
+  const firstDay = seen && dayOf(seen.firstAt);
+  return (
+    <Link href={`/species/${id}`} className="card about-species">
+      <BirdPicture species={species} />
+      <span>
+        <strong>Alles over de {name}</strong>
+        {firstDay && (
+          <span>
+            {plural(visitCount, "bezoek", "bezoeken")} sinds{" "}
+            {daysAgo(firstDay) === 0 ? "vandaag" : formatDay(firstDay, false)}
+          </span>
+        )}
+      </span>
+    </Link>
   );
 }
 

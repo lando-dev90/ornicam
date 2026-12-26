@@ -732,7 +732,7 @@ select.review-field {
   grid-template-rows: auto 1fr auto;
   grid-template-columns: minmax(0, 1fr) 320px;
   grid-template-areas:
-    "player guesses"
+    "player side"
     "player previous"
     "detections .";
   gap: 24px;
@@ -857,8 +857,14 @@ select.review-field {
   height: auto;
 }
 
+.visit-side {
+  display: grid;
+  grid-area: side;
+  grid-template-columns: minmax(0, 1fr);
+  gap: inherit;
+}
+
 .guesses {
-  grid-area: guesses;
   padding: 18px 20px;
 }
 
@@ -894,6 +900,24 @@ select.review-field {
   height: 100%;
   background: var(--moss);
   border-radius: 8px;
+}
+
+.about-species {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  padding: 12px 16px;
+  color: var(--ink-soft);
+  font-size: 16px;
+  text-decoration: none;
+}
+
+.about-species strong {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--ink);
+  font: 400 23px/1.1 var(--font-display);
 }
 
 .previous {
@@ -1774,7 +1798,7 @@ dl.facts {
   .visit-layout {
     grid-template-rows: none;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "player" "guesses" "detections" "previous";
+    grid-template-areas: "player" "side" "detections" "previous";
   }
 }
 

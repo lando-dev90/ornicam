@@ -12,6 +12,7 @@ type PlayerClip = {
   clock: string;
   heading: ReactNode;
   guesses: ReactNode;
+  about: ReactNode;
   detections: ReactNode;
 };
 
@@ -178,7 +179,10 @@ export function VisitPlayer({
             </ul>
           )}
         </div>
-        {clip.guesses}
+        <div className="visit-side">
+          {clip.guesses}
+          {clip.about}
+        </div>
         {children}
         {clip.detections}
       </div>
