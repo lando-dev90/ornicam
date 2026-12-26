@@ -147,7 +147,9 @@ Two `pg_cron` jobs in Supabase start the workflows, because GitHub skips many sc
 
 The `schedule` in the workflows is only a backup. When both start the daily check, a problem can give two mails.
 
-The jobs need a GitHub token:
+The button "Nu clips ophalen" on `/status` starts `ingest.yml` too, through the function `start_ingest`. Everyone can use it, so it works at most once per 10 minutes.
+
+The jobs and the button need a GitHub token:
 
 1. Create a [fine-grained token](https://github.com/settings/personal-access-tokens/new) with access to only this repo, and the repository permission **Actions: Read and write**.
 2. Save it in the Supabase dashboard: open the project `ornicam` (not the Integrations page of the organisation), then Integrations > Vault. Add it as a secret with the name `github_actions_token`. Never put it in a migration or in the repo.

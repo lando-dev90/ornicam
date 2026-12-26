@@ -1249,6 +1249,19 @@ dl.facts {
 
 /* ---------- Status ---------- */
 
+.sync {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  margin-top: 8px;
+}
+
+.sync .button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
 .accounts {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

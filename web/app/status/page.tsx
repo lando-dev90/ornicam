@@ -5,6 +5,7 @@ import { Waiting } from "@/app/ui/message";
 import { PageShell } from "@/app/ui/page-shell";
 import { getStatus } from "@/lib/data";
 import { formatClock, formatMoment, formatRecentDay, dayOf } from "@/lib/format";
+import { SyncButton } from "./sync-button";
 
 export const metadata: Metadata = { title: "Status" };
 
@@ -40,6 +41,7 @@ async function Status() {
           {lastRun &&
             ` De laatste keer was ${formatRecentDay(dayOf(lastRun))} om ${formatClock(lastRun)}.`}
         </p>
+        <SyncButton />
       </div>
       <div className="accounts">
         {accounts.map((a) => (
