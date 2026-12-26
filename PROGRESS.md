@@ -8,36 +8,27 @@ Last updated: 26 December 2026.
 
 | Phase | Status |
 |---|---|
-| 0. Blink spike | Works on GitHub Actions. Open: confirm at least a day later (after 23 December 2026, 14:30) that runs still work without a new 2FA code. The scheduled ingest runs prove this too. |
+| 0. Blink spike | Done. Closed on 26 December 2026: the ingest ran for three days without a new 2FA code. The spike files are removed |
 | 1. Setup | Done |
 | 2. Ingest and bird detection | Done, runs every hour from 4:00 to 21:00 (see "Schedule" in the README) |
-| 3. Species | Done, runs on GitHub Actions. Open: the owner checks the species |
+| 3. Species | Done, runs on GitHub Actions. Main species right in 16 of 17 labelled clips |
 | 4. Web app | Done, live at https://ornicam.vercel.app |
 | 5. Hardening | Built: retries, daily check and README steps. Open: a week of scheduled runs without manual work (until about 29 December 2026) |
-| 6. Look and existing pages | Done and live. Open: the owner checks playback on an iPhone after the change of the play button |
+| 6. Look and existing pages | Done and live. The owner confirmed playback on an iPhone |
 | 7. Species | Done and live |
 | 8 to 11 | Not started. See the plan; 10 and 11 need a decision first |
 
-Phases 0 to 5 are built and live. What is left there is waiting for proof over time, and work for the owner.
+Phases 0 to 7 are built and live. Only phase 5 is still open, waiting for a full week of runs.
 
-Not proven yet, as of 23 December 2026:
-
-- **The hourly job has not run by itself with the token yet.** Started by hand from Supabase, both workflows ran and were green.
-- **Species accuracy is not measured,** because the labels are not filled in.
+Since 23 December 2026 Supabase has started the ingest every hour and the daily check every day, and all those runs were green (checked on 26 December).
 
 ## Next steps
 
-For the new look: start phase 8. For the earlier phases:
-
-1. Close phase 0: check that ingest runs from 23 December or later succeeded (`gh run list --workflow ingest.yml`). Then remove `spike.yml` and `spike.py`, and their section in the README.
-2. Check that the ingest runs every hour (`gh run list --workflow ingest.yml`).
-3. The owner fills in the `species` column in `worker/testdata/labels.csv`, with Dutch names such as `roodborst` and `koolmees`. Then `evaluate.py` can report species accuracy.
-4. Close phase 5: after a week, check that the runs of `ingest.yml` and `daily.yml` that Supabase started happened and were green. The backlog in the plan has ideas for later.
+For the new look: start phase 8. For phase 5: after 29 December, check that the runs of `ingest.yml` and `daily.yml` that Supabase started happened and were green (`gh run list --workflow ingest.yml`). The backlog in the plan has ideas for later.
 
 To do by the owner:
 
 - Check that GitHub sent a mail about the failed "Daily check" of 22 December, which was a test. The warnings depend on those mails.
-- Create a $1 budget alert at Cloudflare (see the README).
 
 ## What exists
 
@@ -45,7 +36,7 @@ To do by the owner:
 - **R2:** bucket `ornicam`, public through `r2.dev`. The token only reaches this bucket.
 - **GitHub:** all secrets are set, including the five for R2. The local `.env` has the same values, and `web/.env.local` has the publishable key.
 - **Vercel:** project `ornicam` in the personal team, deploys on every push to `main`. The three web variables are set. Preview deployments need a Vercel login, the production site doesn't.
-- **Workflows:** `ingest.yml`, `daily.yml`, `ci.yml`, and `spike.yml` until phase 0 is closed.
+- **Workflows:** `ingest.yml`, `daily.yml` and `ci.yml`.
 - **Stored now:** 23 clips with a bird, on 23 December 2026. The first new birds on GitHub Actions, 6 clips, came in that day.
 - **First real run:** 27 clips, 17 accepted, 10 rejected, about 8 MB stored. A second run added no duplicates.
 
@@ -61,6 +52,7 @@ To do by the owner:
 - **Frames per clip:** 40 instead of 20 since 26 December 2026. YOLO misses most frames of a close-up bird, so 20 frames sometimes left too few crops to name it. On the 27 best-quality clips, one unknown clip became a great tit and no other name changed. There are still no false alarms on the 8 clips without birds. With 75 frames, a dark clip of what is probably a robin (clip 523) was named wood pigeon.
 - **Person filter:** YOLO often labels a close-up bird as a person, so rejecting clips with a "person" would drop real birds.
 - **Species seen so far:** 13 stored clips with a robin and 4 with a great tit. The main species matches what the crops show for all 17, judged by eye and not yet by the owner.
+- **Species accuracy:** 16 of 17 main species right on 26 December 2026, the same with 20 and 40 frames. Claude labelled the 19 clips with a bird by eye (14 robins, 5 great tits), without looking at the model's names first. The 2 missed birds don't count. The mistake is `20261222-071806`, a robin in purple light that is named chaffinch. All clips are from two days and two species, so this says little about other birds.
 - **Known species mistake:** `20261222-081916` also listed a blue tit, from 2 of its 9 crops. It only shows a great tit. Since then a second species must share a frame with the main one. The stored clips were reprocessed on 22 December 2026.
 - **Safari on iOS** sends the click of the tap that starts a video after the video has started. The player ignores that click, otherwise the video pauses at once. The owner confirmed playback on an iPhone.
 - **Without JavaScript** Next.js keeps streamed content hidden. A `<noscript>` style in `layout.tsx` shows it, so the filter form works. It depends on the `S:` ids that React gives those parts, so check it after a Next.js upgrade.

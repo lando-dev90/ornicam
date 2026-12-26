@@ -88,7 +88,6 @@ The worker is a plain CLI (`python -m birdcam.main`) with configuration from env
 ├─ .github/workflows/
 │  ├─ ingest.yml              # cron + manual dispatch
 │  ├─ daily.yml               # health checks
-│  ├─ spike.yml               # phase 0 check, to be removed
 │  └─ ci.yml                  # lint + tests
 ├─ worker/
 │  ├─ pyproject.toml
@@ -106,7 +105,6 @@ The worker is a plain CLI (`python -m birdcam.main`) with configuration from env
 │  │  ├─ vote.py              # combine crops per clip
 │  │  ├─ weights.py           # download and check model files
 │  │  ├─ retry.py             # retries for Blink requests
-│  │  ├─ spike.py             # phase 0 check, to be removed
 │  │  ├─ storage_r2.py        # upload to R2
 │  │  ├─ db.py                # Supabase reads/writes
 │  │  └─ species.py           # load species list
@@ -387,7 +385,7 @@ The camera has only been running since 21 December 2026, so there is little test
 
 ### Phase 0: Blink spike
 
-- `bootstrap_auth.py` and a manual workflow (`spike.yml`, removed after this phase) that logs in, lists clips and downloads one recent clip without saving it anywhere or logging details.
+- `bootstrap_auth.py` and a manual workflow (`spike.yml`, since removed) that logs in, lists clips and downloads one recent clip without saving it anywhere or logging details.
 - Needs the Supabase project with `blink_accounts` and `blink_auth_state`.
 - `download_samples.py`, so clips can be collected locally from day one.
 
@@ -508,7 +506,7 @@ With extra data or parts:
 
 | Risk | Effect | Mitigation |
 |---|---|---|
-| Blink refuses logins from GitHub runners | No ingest | Phase 0 tests this first; the worker is portable |
+| Blink refuses logins from GitHub runners | No ingest | Phase 0 showed that it works; the worker is portable |
 | Blink changes its API | Ingest stops, possibly without an error | Pinned version, daily stale check, update steps in README |
 | Auth state lost or expired | Manual 2FA login needed | Save directly after login, `needs_login` status, daily check |
 | Unofficial API and Blink's terms | Account could be restricted | Slow polling, own accounts only |

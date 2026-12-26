@@ -214,15 +214,7 @@ uv run scripts/reprocess.py --since 2026-12-22T08:00  # only clips from this UTC
 
 It reads the videos from R2 and doesn't need Blink. The 17 clips of 22 December 2026 took about 30 seconds.
 
-`evaluate.py` also reports how often the main species is right, for clips with a Dutch name in the `species` column of `labels.csv`.
-
-## Phase 0 check
-
-```sh
-gh workflow run spike.yml
-```
-
-Logs in, counts the clips of the last 24 hours and downloads one to a temporary folder. The same check runs locally with `uv run python -m birdcam.spike`.
+`evaluate.py` also reports how often the main species is right, for clips with a Dutch name in the `species` column of `labels.csv`. On 26 December 2026 that was 16 of 17.
 
 ## Licences
 
