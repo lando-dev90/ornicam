@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import { SiteFooter } from "./ui/site-footer";
 import "./globals.css";
 
 const display = localFont({
@@ -44,11 +45,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             [hidden][id^="S:"] {
               display: flex !important; flex-direction: column; gap: 30px;
               max-width: calc(1160px + 2 * var(--side)); margin: -60px auto 72px;
-              padding: 0 var(--side);
+              padding: 0 var(--side); width: 100%;
             }
+            .site-footer { order: 1 }
           `}</style>
         </noscript>
         {children}
+        <SiteFooter />
       </body>
     </html>
   );

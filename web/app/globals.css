@@ -43,6 +43,8 @@ html {
 body {
   position: relative;
   isolation: isolate;
+  display: flex;
+  flex-direction: column;
   min-height: 100dvh;
   margin: 0;
   overflow-x: clip;
@@ -211,7 +213,9 @@ tbody tr:last-child > * {
 }
 
 .site-header,
-main {
+main,
+.site-footer {
+  width: 100%;
   max-width: calc(1160px + 2 * var(--side));
   margin: 0 auto;
   padding: 0 var(--side);
@@ -294,6 +298,31 @@ main {
     content: "";
     background: url("/icons/nav-twig.svg") center / 100% 100% no-repeat;
   }
+}
+
+/* ---------- Footer ---------- */
+
+.site-footer {
+  margin-top: auto; /* at the bottom of short pages too */
+  padding-bottom: 20px;
+  color: var(--ink-soft);
+  font-size: 14px;
+  text-align: center;
+}
+
+.site-footer::before {
+  display: block;
+  width: 80px;
+  height: 6px;
+  margin: 0 auto 8px;
+  content: "";
+  background: url("/icons/nav-twig.svg") center / 100% 100% no-repeat;
+}
+
+.site-footer svg {
+  width: 14px;
+  vertical-align: -2px;
+  fill: var(--robin);
 }
 
 /* ---------- Visits: branch ---------- */
