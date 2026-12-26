@@ -136,7 +136,7 @@ Visits per hour, visits per week, first bird against sunrise, last bird against 
 
 ### Review (`/review`)
 
-Clips without a species, or where the top 2 scores lie close together. One tap picks a species. "Tuincode" and the recent corrections are explained under [open decisions](#open-decisions).
+Built on 26 December 2026, simpler than the screen: only clips without a species, no "Niet te zien", and a link on the status page instead of tabs and a badge.
 
 ### Status and messages
 
@@ -198,7 +198,7 @@ The views in Supabase and the Statistics page.
 
 ### Phase 10: Review and corrections
 
-Needs a decision first, see below.
+Done. What was decided is in [PROGRESS.md](../PROGRESS.md#decisions).
 
 ✅ A corrected species shows everywhere and survives `reprocess.py`. Without the code, nothing can be changed.
 
@@ -208,7 +208,7 @@ Needs a decision first, see below.
 
 ## Open decisions
 
-Ask the owner before building phase 10 or 11. Phases 6 to 9 don't depend on them.
+Ask the owner before building phase 11. The first point was decided on 26 December 2026, see [PROGRESS.md](../PROGRESS.md#decisions).
 
 1. **Corrections.** The app is read-only and has no login. The design uses one shared code ("tuincode") that a visitor enters once per device.
    - The secret Supabase key must not go to Vercel. A database function that checks a hashed code and writes only the correction avoids that.

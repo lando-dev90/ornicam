@@ -127,7 +127,8 @@ function Photos({ photos, name }: { photos: Data["photos"]; name: string }) {
         {photos.map((photo) => (
           <Link key={photo.clipId} href={`/clips/${photo.clipId}`}>
             <Image src={photo.url} alt={`Foto van de ${name}`} width={300} height={300} />
-            {formatShortDay(dayOf(photo.recordedAt))}, {formatPercent(photo.conf)}
+            {formatShortDay(dayOf(photo.recordedAt))}
+            {photo.conf !== null && `, ${formatPercent(photo.conf)}`}
           </Link>
         ))}
       </div>
@@ -158,7 +159,7 @@ function VisitRow({ visit, speciesName }: { visit: Visit; speciesName: string })
         <Image src={cover.thumbUrl} alt="" width={960} height={540} />
         <span className="visit-row-text">
           <strong className="card-title">{formatMoment(startedAt)}</strong>
-          {conf !== undefined && <span>{formatPercent(conf)} zeker</span>}
+          {conf != null && <span>{formatPercent(conf)} zeker</span>}
         </span>
         <Eggs clips={clipCount} />
       </Link>

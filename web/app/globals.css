@@ -418,7 +418,8 @@ main {
   font-weight: 700;
 }
 
-.filters :is(select, input) {
+.filters :is(select, input),
+.review-field {
   width: 100%;
   min-width: 0;
   min-height: 48px;
@@ -441,7 +442,8 @@ main {
 }
 
 /* The browser's own arrow sits against the border. */
-.filters select {
+.filters select,
+select.review-field {
   padding-right: 38px;
   text-overflow: ellipsis;
   appearance: none;
@@ -1476,6 +1478,135 @@ dl.facts {
   stroke: var(--robin);
 }
 
+.review-link {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* ---------- Review ---------- */
+
+.review-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 24px;
+  align-items: start;
+}
+
+.review-list,
+.review-side {
+  display: grid;
+  gap: 22px;
+}
+
+.review-clip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 14px 18px;
+  padding: 14px;
+}
+
+.review-clip h2 {
+  margin-bottom: 12px;
+}
+
+.review-clip video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #1e2118;
+  border-radius: var(--radius-control);
+}
+
+.review-form,
+.code-form {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.review-form fieldset {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.review-form fieldset:disabled {
+  opacity: 0.6;
+}
+
+.review-form label,
+.code-form label {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.review-form label {
+  grid-column: 1 / -1;
+}
+
+.choice {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+  padding: 8px;
+  color: inherit;
+  font: 400 15px/1.2 var(--font-body);
+  text-align: left;
+  cursor: pointer;
+  background: #fffdf5;
+  border: 1.5px solid var(--line);
+  border-bottom-width: 4px;
+  border-radius: var(--radius-control);
+}
+
+.choice:disabled,
+.review-form .button:disabled {
+  cursor: default;
+}
+
+.choice img {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+}
+
+.choice strong {
+  display: block;
+  font: 400 21px/1.1 var(--font-display);
+  hyphens: auto;
+}
+
+.review-side section {
+  display: grid;
+  gap: 12px;
+}
+
+.corrected {
+  display: grid;
+  gap: 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.link-button {
+  min-height: 44px;
+  padding: 0;
+  color: inherit;
+  font: 800 16px var(--font-body);
+  text-decoration: underline;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
 /* ---------- Messages ---------- */
 
 .message {
@@ -1767,7 +1898,8 @@ dl.facts {
     height: 420px;
   }
 
-  .accounts {
+  .accounts,
+  .review-layout {
     grid-template-columns: minmax(0, 1fr);
     gap: 20px;
   }
@@ -1823,6 +1955,19 @@ dl.facts {
 
   .padded {
     padding: 18px 16px;
+  }
+
+  .review-clip {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .choice img {
+    width: 34px;
+    height: 34px;
+  }
+
+  .choice strong {
+    font-size: 18px;
   }
 
   .totals {

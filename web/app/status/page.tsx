@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import { Suspense } from "react";
 import { Waiting } from "@/app/ui/message";
 import { PageShell } from "@/app/ui/page-shell";
-import { getStatus } from "@/lib/data";
-import { formatClock, formatMoment, formatRecentDay, dayOf } from "@/lib/format";
+import { getReviewCount, getStatus } from "@/lib/data";
+import { formatClock, formatMoment, formatRecentDay, dayOf, plural } from "@/lib/format";
 import { SyncButton } from "./sync-button";
 
 export const metadata: Metadata = { title: "Status" };
@@ -30,7 +31,7 @@ function title(accounts: Account[]): string {
 }
 
 async function Status() {
-  const accounts = await getStatus();
+  const [accounts, reviewCount] = await Promise.all([getStatus(), getReviewCount()]);
   const lastRun = accounts.map((a) => a.lastRunAt ?? "").toSorted().at(-1);
   return (
     <>
@@ -75,6 +76,19 @@ async function Status() {
           </section>
         ))}
       </div>
+      <section className="card padded review-link">
+        <div>
+          <h2>Nakijken</h2>
+          <p>
+            {reviewCount
+              ? `${plural(reviewCount, "clip", "clips")} zonder soort. Herken jij de vogel?`
+              : "Alle vogels hebben een naam."}
+          </p>
+        </div>
+        <Link href="/review" className="button light">
+          Naar nakijken
+        </Link>
+      </section>
     </>
   );
 }

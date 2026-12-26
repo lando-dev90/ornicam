@@ -237,6 +237,7 @@ create table clips (
   max_bird_conf real,                  -- also filled for rejected clips, for tuning
   species_id bigint references species(id),   -- main species, null = unknown
   species_conf real,
+  corrected_at timestamptz,            -- set when a person chose the species
   species_top3 jsonb,                  -- [{scientific_name, score}, ...]
   embedding vector(768),               -- mean crop embedding
   model_versions jsonb,
@@ -248,7 +249,7 @@ create table clips (
 create table clip_species (
   clip_id bigint not null references clips(id) on delete cascade,
   species_id bigint not null references species(id),
-  conf real not null,
+  conf real,                           -- null when a person chose the species
   crop_count int not null,
   primary key (clip_id, species_id)
 );
@@ -274,6 +275,8 @@ create index on detections (clip_id);
 **Visits:** the view `visits` bundles accepted clips, see section 11. It runs with the rights of the reader, so RLS applies. `species_stats`, `species_hours` and `species_photos` build on it in the same way, for the species pages, and `visit_hours`, `visit_weeks` and `visit_days` for the statistics. A visit counts for every species seen in it.
 
 **Status page:** it needs data that RLS hides, so expose two read-only views that run with owner rights: `account_status` (id, display name, auth status, last run, newest clip) and `clip_status_counts` (count per account and status). Supabase's security advisor reports these views as errors ("Security Definer View"); that is expected.
+
+**Corrections:** a person can name the bird in a clip without a species. The function `correct_clip` checks a shared code against the hash in `private.review_code`, then fills `clips.species_id`, `clip_species` and `corrected_at`, so every view shows it. `reprocess.py` skips these clips. Clips that the model named can't be corrected.
 
 **Storage:** a 768-float vector is about 3 KB. Store one per clip and none per detection, which leaves room for tens of thousands of clips in the 500 MB free tier. `reprocess.py` can compute crop embeddings again if needed.
 
@@ -374,7 +377,8 @@ Next.js App Router with server components and the Supabase client using the publ
 - `/species`: the album. Seen species with visits, clips and last sighting, the others in grey. Filter and sorting are in the URL.
 - `/species/[id]`: facts, best photos (at most one per visit), visits per hour and the latest visits of one species.
 - `/statistics`: totals, visits per hour, the last 10 weeks, the first and last bird of the last 14 days against sunrise and sunset, and visits per species. The first bird of the first day is left out, because the camera started during that day. The last bird of today is left out, because the day is not over.
-- `/status`: last run and login status per account, clip counts per status.
+- `/status`: last run and login status per account, clip counts per status, and a link to `/review`.
+- `/review`: clips without a species, to be named by whoever knows the shared code, and the last corrections with an undo. The code is kept in a cookie. Not in the menu.
 
 Fonts and images are served by the app. Bird drawings are in `web/public/birds/`, named after the scientific name; to add or replace one, only change the file and build again. `web/lib/bird-art.ts` picks a grey shape for the other species.
 
@@ -459,9 +463,9 @@ Phases 6 to 11 give the web app its new look and the pages that go with it. The 
 
 ### Phase 10: Review and corrections
 
-- Review page for doubtful clips. Needs a decision first on how corrections are saved and protected.
+- Page `/review` for clips without a species, with one shared code. See "Corrections" in section 7.
 
-✅ A corrected species shows everywhere and survives `reprocess.py`. Without the code, nothing can be changed.
+✅ A species chosen by a person shows everywhere and survives `reprocess.py`. Without the code, nothing can be changed.
 
 ### Phase 11: Drawings
 

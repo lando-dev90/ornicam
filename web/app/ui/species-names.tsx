@@ -6,9 +6,10 @@ export function speciesTitle(species: SpeciesInfo[]): string {
   return species.length ? capitalize(formatList(species.map((s) => s.name))) : "Onbekende vogel";
 }
 
-/** "91% en 78% zeker" */
+/** "91% en 78% zeker", or that a person named the bird. */
 export function certainty({ species }: ClipSummary): string {
   if (!species.length) return "geen soort zeker genoeg";
+  if (species.some((s) => s.conf === null)) return "met de hand benoemd";
   return `${formatList(species.map((s) => formatPercent(s.conf)))} zeker`;
 }
 

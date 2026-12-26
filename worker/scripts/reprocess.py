@@ -1,7 +1,8 @@
 """Name the birds in stored clips again, after a change of model or species list.
 
 Run locally: uv run scripts/reprocess.py
-Reads videos from R2, so Blink is not needed. Clips that are up to date are skipped.
+Reads videos from R2, so Blink is not needed. Clips that are up to date are skipped,
+and so are clips that a person named in the web app.
 """
 
 import argparse

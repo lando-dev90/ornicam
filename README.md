@@ -14,6 +14,7 @@ A Blink camera at a bird feeder, a worker that finds and names the birds, and a 
 - **Page per species:** first and last sighting, number of visits and clips, best photos, visits per hour and the latest visits.
 - **Statistieken:** totals, visits per hour, week and species, and how the first and last bird of the day compare with sunrise and sunset. Every chart except the one per species is also there as a table.
 - **Status**, under "Schuurtje" in the menu: Blink login, last run, newest clip, and the number of clips with a bird, without a bird, waiting and failed.
+- **Nakijken**, linked from the status page: clips without a species. Whoever knows the shared code can name the bird, or undo that. The code is entered once per device.
 - Search engines are asked not to index the site.
 
 **Worker** (GitHub Actions, every hour from 4:00 to 21:00)
@@ -36,7 +37,7 @@ A Blink camera at a bird feeder, a worker that finds and names the birds, and a 
 - `evaluate.py`: measure bird detection and species against your own labels.
 - `reprocess.py`: name the stored clips again after a change to the model or species list.
 
-**Not included:** correcting a species in the app, viewing rejected clips, notifications for new birds, and automatic removal of old clips. Ideas for later are in the [backlog](DEVELOPMENT_PLAN.md#13-backlog).
+**Not included:** correcting a species that the model named, viewing rejected clips, notifications for new birds, and automatic removal of old clips. Ideas for later are in the [backlog](DEVELOPMENT_PLAN.md#13-backlog).
 
 ## Setup
 
@@ -50,6 +51,14 @@ Needed: [uv](https://docs.astral.sh/uv/) and ffmpeg (`brew install uv ffmpeg`), 
 4. Copy `web/.env.example` to `web/.env.local` and fill in the URL and the **publishable** key. This is for the web app.
 
 The security advisor reports `account_status` and `clip_status_counts` as "Security Definer View". That is on purpose: they show the status page totals that are otherwise hidden.
+
+The page `/review` needs a shared code. Set or change it in the SQL editor. Never put the code or its hash in a migration or in the repo:
+
+```sql
+insert into private.review_code (code_hash)
+values (extensions.crypt('<code>', extensions.gen_salt('bf')))
+on conflict (only_row) do update set code_hash = excluded.code_hash;
+```
 
 ### Cloudflare R2
 
@@ -213,7 +222,7 @@ uv run scripts/reprocess.py --all  # everything, needed after changing a thresho
 uv run scripts/reprocess.py --since 2026-12-22T08:00  # only clips from this UTC time
 ```
 
-It reads the videos from R2 and doesn't need Blink. The 17 clips of 22 December 2026 took about 30 seconds.
+It reads the videos from R2 and doesn't need Blink. Clips that a person named on `/review` are skipped, even with `--all`. The 17 clips of 22 December 2026 took about 30 seconds.
 
 `evaluate.py` also reports how often the main species is right, for clips with a Dutch name in the `species` column of `labels.csv`. On 26 December 2026 that was 16 of 17.
 

@@ -18,15 +18,16 @@ Last updated: 26 December 2026.
 | 7. Species | Done and live |
 | 8. Two gardens | Parked until there is a second garden |
 | 9. Statistics | Done and live |
-| 10 and 11 | Not started. Both need a decision first, see the plan |
+| 10. Review and corrections | Done and live |
+| 11. Drawings | Not started. Needs a decision first, see the plan |
 
-Phases 0 to 7 and 9 are built and live. Only phase 5 is still open, waiting for a full week of runs.
+Phases 0 to 7, 9 and 10 are built and live. Only phase 5 is still open, waiting for a full week of runs.
 
 Since 23 December 2026 Supabase has started the ingest every hour and the daily check every day, and all those runs were green (checked on 26 December).
 
 ## Next steps
 
-For the new look: phase 10, after a decision on how corrections are saved and protected. For phase 5: after 29 December, check that the runs of `ingest.yml` and `daily.yml` that Supabase started happened and were green (`gh run list --workflow ingest.yml`). The backlog in the plan has ideas for later.
+For the new look: phase 11, after a decision on how the drawings are made. For phase 5: after 29 December, check that the runs of `ingest.yml` and `daily.yml` that Supabase started happened and were green (`gh run list --workflow ingest.yml`). The backlog in the plan has ideas for later.
 
 To do by the owner:
 
@@ -34,7 +35,7 @@ To do by the owner:
 
 ## What exists
 
-- **Supabase:** project `ornicam`, ref `hbbazmvnnonvuqjlksqs`, Frankfurt, free plan. All seven migrations are applied. Two `pg_cron` jobs start the workflows. The `visits` view bundles clips; it and the `species_*` views are computed on the fly, so reprocessing needs no extra step. Other projects in the same organisation are unrelated; don't touch them.
+- **Supabase:** project `ornicam`, ref `hbbazmvnnonvuqjlksqs`, Frankfurt, free plan. All eight migrations are applied. Two `pg_cron` jobs start the workflows. The `visits` view bundles clips; it and the `species_*` views are computed on the fly, so reprocessing needs no extra step. Other projects in the same organisation are unrelated; don't touch them.
 - **R2:** bucket `ornicam`, public through `r2.dev`. The token only reaches this bucket.
 - **GitHub:** all secrets are set, including the five for R2. The local `.env` has the same values, and `web/.env.local` has the publishable key.
 - **Vercel:** project `ornicam` in the personal team, deploys on every push to `main`. The three web variables are set. Preview deployments need a Vercel login, the production site doesn't.
@@ -66,6 +67,10 @@ To do by the owner:
 
 ## Decisions
 
+- Only clips without a species can be corrected, on `/review`. On 26 December 2026 the owner confirmed that all names on the live site were right, and one clip (523) had no name.
+- Corrections are saved in `clips` itself and not in a separate table, so all pages and views show them. Nothing is lost, because the model had no answer for these clips.
+- One shared code for everyone, without a limit on wrong attempts. The worst someone can do with it is name unknown clips or undo corrections.
+- There is no "not visible" button, because YOLO had no false alarms so far.
 - The Statistics page is called "Het voederhuisje in cijfers", not "De winter in cijfers" as in the design, because it covers all seasons. The charts use one colour until phase 8.
 - Accepted clips are public, although the camera also films a neighbouring house and the garden. The owner accepts this for now and keeps an eye on it.
 - Rejected clips are not saved, only their score (backlog).

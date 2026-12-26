@@ -158,6 +158,7 @@ class Database:
             )
 
     async def accepted_clips(self, account_id: str) -> list[Row]:
+        """Clips to name again. Leaves out those where a person chose the species."""
         # Supabase returns at most 1000 rows per request.
         rows: list[Row] = []
         while True:
@@ -167,6 +168,7 @@ class Database:
                 {
                     "account_id": f"eq.{account_id}",
                     "status": "eq.accepted",
+                    "corrected_at": "is.null",
                     "id": f"gt.{rows[-1]['id'] if rows else 0}",
                     "order": "id.asc",
                     "limit": "1000",

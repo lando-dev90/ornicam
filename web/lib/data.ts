@@ -7,7 +7,7 @@ export const UNKNOWN = "onbekend";
 
 export type SpeciesInfo = { name: string; nameEn: string | null; scientificName: string };
 
-export type SeenSpecies = SpeciesInfo & { conf: number };
+export type SeenSpecies = SpeciesInfo & { conf: number | null }; // null when a person chose it
 
 type SpeciesRow = { name_nl: string; name_en: string | null; scientific_name: string };
 
@@ -49,7 +49,7 @@ type ClipRow = {
   cameras: { name: string | null } | null;
   clip_species: {
     species_id: number;
-    conf: number;
+    conf: number | null;
     crop_count: number;
     species: SpeciesRow;
   }[];
@@ -360,10 +360,15 @@ export async function getSpeciesPage(id: string) {
       .from("species_photos")
       .select("clip_id, recorded_at, best_crop_key, species_conf")
       .eq("species_id", id)
-      .order("species_conf", { ascending: false })
+      .order("species_conf", { ascending: false, nullsFirst: false })
       .limit(PHOTOS)
       .overrideTypes<
-        { clip_id: number; recorded_at: string; best_crop_key: string; species_conf: number }[],
+        {
+          clip_id: number;
+          recorded_at: string;
+          best_crop_key: string;
+          species_conf: number | null;
+        }[],
         { merge: false }
       >(),
     queryVisits(supabase, { species: id })
@@ -439,6 +444,67 @@ export async function getCameras(): Promise<{ id: number; name: string }[]> {
   const { data, error } = await supabase.from("cameras").select("id, name").order("name");
   check(error);
   return (data ?? []).map((c) => ({ id: c.id, name: c.name ?? "Camera" }));
+}
+
+const CORRECTIONS_SHOWN = 5;
+
+/** Clips without a species, newest first, and the last ones that a person named. */
+export async function getReview() {
+  const supabase = await db();
+  type Row = Pick<ClipRow, "id" | "recorded_at" | "thumb_key" | "species_top3"> & {
+    video_key: string;
+  };
+  type CorrectedRow = { id: number; recorded_at: string; species: { name_nl: string } };
+  const [unknown, corrected, species] = await Promise.all([
+    supabase
+      .from("clips")
+      .select("id, recorded_at, thumb_key, video_key, species_top3", { count: "exact" })
+      .eq("status", "accepted")
+      .is("species_id", null)
+      .order("recorded_at", { ascending: false })
+      .limit(PAGE_SIZE)
+      .overrideTypes<Row[], { merge: false }>(),
+    supabase
+      .from("clips")
+      .select("id, recorded_at, species!clips_species_id_fkey(name_nl)")
+      .not("corrected_at", "is", null)
+      .order("corrected_at", { ascending: false })
+      .limit(CORRECTIONS_SHOWN)
+      .overrideTypes<CorrectedRow[], { merge: false }>(),
+    getSpecies(),
+  ]);
+  check(unknown.error ?? corrected.error);
+  return {
+    total: unknown.count ?? 0,
+    clips: (unknown.data ?? []).map((row) => ({
+      id: row.id,
+      recordedAt: row.recorded_at,
+      thumbUrl: publicUrl(row.thumb_key),
+      videoUrl: publicUrl(row.video_key),
+      guesses: (row.species_top3 ?? []).flatMap(({ scientific_name, score }) => {
+        const match = species.find((s) => s.scientificName === scientific_name);
+        return match ? [{ species: match, conf: score }] : [];
+      }),
+    })),
+    corrected: (corrected.data ?? []).map((row) => ({
+      id: row.id,
+      recordedAt: row.recorded_at,
+      name: row.species.name_nl,
+    })),
+    species: species.toSorted((a, b) => a.name.localeCompare(b.name, "nl")),
+  };
+}
+
+/** How many clips have no species. */
+export async function getReviewCount(): Promise<number> {
+  const supabase = await db();
+  const { count, error } = await supabase
+    .from("clips")
+    .select("id", { count: "exact", head: true })
+    .eq("status", "accepted")
+    .is("species_id", null);
+  check(error);
+  return count ?? 0;
 }
 
 export async function getStatus() {
