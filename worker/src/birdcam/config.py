@@ -88,8 +88,8 @@ def load_r2_config() -> R2Config:
 class Settings:
     """Tunables. Each one can be set as an environment variable in capitals."""
 
-    max_frames: int = 20
-    max_fps: float = 4.0
+    max_frames: int = 40
+    max_fps: float = 8.0
     yolo_size: int = 640
     bird_conf: float = 0.35
     min_bird_frames: int = 2

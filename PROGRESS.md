@@ -2,7 +2,7 @@
 
 Where the project stands and what to know before continuing. What the project does is listed in the [README](README.md#what-it-does). Scope and phases are in [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md), setup and commands in [README.md](README.md). Update this file at the end of each phase.
 
-Last updated: 23 December 2026.
+Last updated: 26 December 2026.
 
 ## Status
 
@@ -58,6 +58,7 @@ To do by the owner:
 - **Clips:** mostly 5 seconds, 720p or 1080p. Birds sit very close to the camera, low in the frame, and are often cut off. Many clips are from dusk and dawn.
 - **Detection:** `yolo26s` at 640 px found 17 of 19 birds, with 0 false alarms on 8 clips without birds. Nano found 16. An input of 1280 px was much worse.
 - **Missed birds:** `20261221-155600` (robin, too close and cut off) and `20261222-085023` (great tit, in view for under a second).
+- **Frames per clip:** 40 instead of 20 since 26 December 2026. YOLO misses most frames of a close-up bird, so 20 frames sometimes left too few crops to name it. On the 27 best-quality clips, one unknown clip became a great tit and no other name changed. There are still no false alarms on the 8 clips without birds. With 75 frames, a dark clip of what is probably a robin (clip 523) was named wood pigeon.
 - **Person filter:** YOLO often labels a close-up bird as a person, so rejecting clips with a "person" would drop real birds.
 - **Species seen so far:** 13 stored clips with a robin and 4 with a great tit. The main species matches what the crops show for all 17, judged by eye and not yet by the owner.
 - **Known species mistake:** `20261222-081916` also listed a blue tit, from 2 of its 9 crops. It only shows a great tit. Since then a second species must share a frame with the main one. The stored clips were reprocessed on 22 December 2026.

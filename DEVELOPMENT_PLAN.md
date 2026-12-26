@@ -152,8 +152,8 @@ Worker secrets live in GitHub Actions Secrets, web variables in Vercel. Nothing 
 
 | Name | Default | Meaning |
 |---|---|---|
-| `MAX_FRAMES` | `20` | frames per clip, spread evenly over the whole clip |
-| `MAX_FPS` | `4` | upper limit for short clips |
+| `MAX_FRAMES` | `40` | frames per clip, spread evenly over the whole clip |
+| `MAX_FPS` | `8` | upper limit for short clips |
 | `YOLO_SIZE` | `640` | input size; larger finds fewer birds, because they are close by |
 | `BIRD_CONF` | `0.35` | minimum YOLO confidence for `bird` |
 | `MIN_BIRD_FRAMES` | `2` | frames with a bird needed to keep a clip |
