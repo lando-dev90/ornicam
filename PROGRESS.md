@@ -17,10 +17,10 @@ Last updated: 26 December 2026.
 | 6. Look and existing pages | Done and live. The owner confirmed playback on an iPhone |
 | 7. Species | Done and live |
 | 8. Two gardens | Parked until there is a second garden |
-| 9. Statistics | Done and live. Open: the owner checks the page |
+| 9. Statistics | Done and live |
 | 10 and 11 | Not started. Both need a decision first, see the plan |
 
-Phases 0 to 7 are built and live. Phase 5 is still waiting for a full week of runs. Phase 9 is live.
+Phases 0 to 7 and 9 are built and live. Only phase 5 is still open, waiting for a full week of runs.
 
 Since 23 December 2026 Supabase has started the ingest every hour and the daily check every day, and all those runs were green (checked on 26 December).
 

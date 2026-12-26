@@ -283,7 +283,7 @@ main {
     display: none;
   }
 
-  .menu a:not(.shed) svg {
+  .menu svg {
     display: none;
   }
 

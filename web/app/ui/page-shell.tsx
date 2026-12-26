@@ -42,7 +42,6 @@ export function PageShell({ active, tall, back, children }: Props) {
             <Link
               key={section}
               href={href}
-              className={section}
               aria-current={section === active ? "page" : undefined}
             >
               <svg viewBox="0 0 24 24" aria-hidden="true">
