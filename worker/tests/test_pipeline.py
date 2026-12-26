@@ -13,7 +13,7 @@ from birdcam import main
 from birdcam.classify import CropResult
 from birdcam.config import Settings
 from birdcam.db import DatabaseError
-from birdcam.detect import Detection, judge, save_crop
+from birdcam.detect import BirdDetector, Detection, judge, save_crop
 from birdcam.frames import Frame, VideoError, duration, extract_frames, without_audio
 from birdcam.main import Options, Worker
 from birdcam.sources.base import ClipRef, SourceError
@@ -70,6 +70,28 @@ def test_judge_needs_two_different_frames():
     assert not judge([found(1, 0.9), found(1, 0.8)], SETTINGS).has_bird
     assert not judge([found(1, 0.9), found(2, 0.2)], SETTINGS).has_bird
     assert judge([found(1, 0.9), found(2, 0.4)], SETTINGS).has_bird
+
+
+def test_second_look_in_grey_when_no_sure_bird(tmp_path):
+    path = tmp_path / "frame.jpg"
+    Image.new("RGB", (10, 10), "purple").save(path)
+    detector = object.__new__(BirdDetector)
+    detector._bird_conf = 0.35
+
+    def detect(plain, grey):
+        looks = []
+
+        def look(frame, image):
+            looks.append(image)
+            return [found(0, plain if isinstance(image, str) else grey)]
+
+        detector._look = look
+        [bird] = detector.detect([Frame(0, 0.0, path)])
+        return bird.conf, len(looks)
+
+    assert detect(plain=0.4, grey=0.9) == (0.4, 1)
+    assert detect(plain=0.2, grey=0.9) == (0.9, 2)
+    assert detect(plain=0.2, grey=0.1) == (0.2, 2)
 
 
 def test_crop_has_margin(tmp_path):

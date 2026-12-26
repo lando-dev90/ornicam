@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from PIL import Image
+from PIL import Image, ImageOps
 
 from birdcam.config import MODELS_DIR, Settings
 from birdcam.frames import Frame
@@ -18,6 +18,7 @@ MODEL_URL = f"https://github.com/ultralytics/assets/releases/download/v8.4.0/{MO
 MODEL_SHA256 = "646f8bc3fe0a656803d95c294f7852321748cb29d13466a1af8862e2db384a1b"
 COCO_BIRD = 14
 CROP_MARGIN = 0.15
+BRIGHTEN = [int(255 * (i / 255) ** 0.5) for i in range(256)]
 
 
 @dataclass(frozen=True)
@@ -55,26 +56,44 @@ class BirdDetector:
         yolo_settings.update({"sync": False})  # no usage statistics
         self._model: Any = YOLO(path)
         self._size = settings.yolo_size
-        self.version = f"{MODEL}@{settings.yolo_size}"
+        self._bird_conf = settings.bird_conf
+        self.version = f"{MODEL}@{settings.yolo_size}+grey"
 
     def detect(self, frames: Sequence[Frame]) -> list[Detection]:
         """Return all possible birds, including unlikely ones."""
         found = []
         for frame in frames:
-            result = self._model.predict(
-                str(frame.path),
-                imgsz=self._size,
-                classes=[COCO_BIRD],
-                conf=0.1,
-                device="cpu",
-                verbose=False,
-            )[0]
-            for box in result.boxes:
-                x1, y1, x2, y2 = (round(float(v), 4) for v in box.xyxyn[0])
-                found.append(
-                    Detection(frame, (x1, y1, x2, y2), round(float(box.conf), 4))
-                )
+            birds = self._look(frame, str(frame.path))
+            if _best(birds) < self._bird_conf:
+                # Dark birds in purple light are easier to find in bright grey.
+                again = self._look(frame, bright_grey(frame.path))
+                birds = max(birds, again, key=_best)
+            found += birds
         return found
+
+    def _look(self, frame: Frame, image: str | Image.Image) -> list[Detection]:
+        result = self._model.predict(
+            image,
+            imgsz=self._size,
+            classes=[COCO_BIRD],
+            conf=0.1,
+            device="cpu",
+            verbose=False,
+        )[0]
+        birds = []
+        for box in result.boxes:
+            x1, y1, x2, y2 = (round(float(v), 4) for v in box.xyxyn[0])
+            birds.append(Detection(frame, (x1, y1, x2, y2), round(float(box.conf), 4)))
+        return birds
+
+
+def _best(birds: list[Detection]) -> float:
+    return max((d.conf for d in birds), default=0.0)
+
+
+def bright_grey(path: Path) -> Image.Image:
+    with Image.open(path) as image:
+        return ImageOps.grayscale(image).point(BRIGHTEN).convert("RGB")
 
 
 def crop(detection: Detection) -> Image.Image:

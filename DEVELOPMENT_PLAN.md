@@ -308,7 +308,7 @@ Supabase pauses free projects after a week of inactivity. The cron writes keep t
 
 ### 9.3 Bird or not
 
-- YOLO on each frame, class `bird` only (COCO index 14).
+- YOLO on each frame, class `bird` only (COCO index 14). A frame without a sure bird gets a second look in bright grey, because YOLO often takes a dark bird in purple light for a person or dog. WingCLIP always gets the original colours.
 - `accepted` when at least `MIN_BIRD_FRAMES` frames have a detection above `BIRD_CONF`, otherwise `rejected_no_bird`.
 - Store box and confidence in `detections` for accepted clips. For rejected clips, only store `bird_frame_count` and `max_bird_conf`.
 - Birds sit very close to the camera and are often cut off at the bottom. Those are the ones that get missed.
@@ -499,6 +499,8 @@ With the data already stored:
 - **Who visits together:** species that share a clip or follow each other.
 - **Bird box on the video:** draw the detection box and species name while a clip plays.
 - **More like this:** similar clips by embedding, also useful to spot wrong names.
+
+- **Count similar frames once:** a bird that sits still gives many nearly equal crops, so one misreading can outvote the rest (clip 19). Changes how every clip is named.
 
 With extra data or parts:
 

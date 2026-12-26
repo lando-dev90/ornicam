@@ -51,8 +51,10 @@ To do by the owner:
 - **Blink API:** listing works through the v4 endpoint of `blinkpy` 0.26.0. Older versions silently return no new clips. Auto Delete is set to 30 days.
 - **Clips:** mostly 5 seconds, 720p or 1080p. Birds sit very close to the camera, low in the frame, and are often cut off. Many clips are from dusk and dawn.
 - **Detection:** `yolo26s` at 640 px found 17 of 19 birds, with 0 false alarms on 8 clips without birds. Nano found 16. An input of 1280 px was much worse.
-- **Missed birds:** `20261221-155600` (robin, too close and cut off) and `20261222-085023` (great tit, in view for under a second).
+- **Missed birds:** `20261222-085023` (great tit, in view for under a second). `20261221-155600` (robin, too close and cut off) was missed until the second look in grey.
 - **Frames per clip:** 40 instead of 20 since 26 December 2026. YOLO misses most frames of a close-up bird, so 20 frames sometimes left too few crops to name it. On the 27 best-quality clips, one unknown clip became a great tit and no other name changed. There are still no false alarms on the 8 clips without birds. With 75 frames, a dark clip of what is probably a robin (clip 523) was named wood pigeon.
+- **Second look in grey:** since 26 December 2026 the worker looks again in bright grey at frames without a sure bird. On 50 clips (42 with a bird) it found 41 birds instead of 40, with 0 false alarms on 8 clips and no name changed. Not better: `yolo26m` (38 birds), only grey (same as before, but it lost clip 26), and also accepting "person" and "dog" (turned clip 18 from robin into chaffinch).
+- **Clip 523** stays unknown, although YOLO now finds the bird in most frames. WingCLIP can't name it: it is dark and turned away.
 - **Person filter:** YOLO often labels a close-up bird as a person, so rejecting clips with a "person" would drop real birds.
 - **Species seen so far:** 13 stored clips with a robin and 4 with a great tit. The main species matches what the crops show for all 17, judged by eye and not yet by the owner.
 - **Species accuracy:** 16 of 17 main species right on 26 December 2026, the same with 20 and 40 frames. Claude labelled the 19 clips with a bird by eye (14 robins, 5 great tits), without looking at the model's names first. The 2 missed birds don't count. The mistake is `20261222-071806`, a robin in purple light that is named chaffinch. All clips are from two days and two species, so this says little about other birds.
@@ -62,7 +64,7 @@ To do by the owner:
 - **Purple light at dusk and dawn** makes robins look like tropical birds. That causes unknown crops and names under "Not on our list", but no clip lost its species.
 - **Camera quality:** the owner set the camera to its best quality on 22 December 2026. Clips from 08:05 UTC that day are 1080p at about 1.8 Mbit/s; before that 720p at 0.1 to 0.3 Mbit/s.
 - **Preprocessing:** crops are padded to a square since 23 December 2026, because WingCLIP only looks at the centre square. On 10 best-quality clips padding gets 99 of 100 crops right instead of 79, and all 10 clips instead of 9. On the 13 older clips it gets 133 of 146 crops right instead of 127, but clip 19 turns from robin into chaffinch.
-- **Don't reprocess clips from before 22 December 2026, 08:00 UTC:** they keep their names from before padding. Use `reprocess.py --since 2026-12-22T08:00`.
+- **Don't reprocess clips from before 22 December 2026, 08:00 UTC:** they keep their names from before padding. Use `reprocess.py --since 2026-12-22T08:00`. Without it, clip 19 turns into a chaffinch, and every stored clip counts as out of date since the second look in grey.
 - **Outside the list:** with the true species removed from the list, a margin of 0.05 catches 147 of 177 crops. It wrongly rejects 13 of 177 when the species is on the list.
 
 ## Decisions

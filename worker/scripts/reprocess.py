@@ -69,6 +69,8 @@ async def reprocess(args: argparse.Namespace) -> bool:
                     for r in rows
                     if datetime.fromisoformat(r["recorded_at"]) >= args.since
                 ]
+            if args.clip:
+                rows = [r for r in rows if r["id"] == args.clip]
             if not args.all:
                 rows = [r for r in rows if r["model_versions"] != versions]
             for row in rows[: args.limit]:
@@ -102,6 +104,7 @@ async def reprocess(args: argparse.Namespace) -> bool:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--account", help="account id; default is all enabled ones")
+    parser.add_argument("--clip", type=int, help="only this clip id")
     parser.add_argument("--limit", type=int, help="maximum clips per account")
     parser.add_argument(
         "--since",

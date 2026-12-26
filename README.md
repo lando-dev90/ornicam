@@ -200,11 +200,12 @@ Clips stay in the Blink cloud for 30 days, so nothing is lost if this is fixed i
 
 ## Bird detection
 
-`uv run scripts/evaluate.py` compares the detector with your labels. On 22 December 2026, with 27 clips:
+`uv run scripts/evaluate.py` compares the detector with your labels. With 27 clips, the first row on 26 December 2026 and the others on 22 December:
 
 | Model | Birds found | False alarms |
 |---|---|---|
-| `yolo26s` at 640 px (in use) | 17 of 19 | 0 of 8 |
+| `yolo26s` at 640 px, second look in grey (in use) | 18 of 19 | 0 of 8 |
+| `yolo26s` at 640 px | 17 of 19 | 0 of 8 |
 | `yolo26n` at 640 px | 16 of 19 | 0 of 8 |
 
 The thresholds were chosen on these same clips, so expect somewhat lower results on new ones. Larger input finds fewer birds, because they sit very close to the camera.
@@ -220,11 +221,12 @@ cd worker
 uv run scripts/reprocess.py        # clips with an older model or list
 uv run scripts/reprocess.py --all  # everything, needed after changing a threshold
 uv run scripts/reprocess.py --since 2026-12-22T08:00  # only clips from this UTC time
+uv run scripts/reprocess.py --clip 523  # only this clip
 ```
 
 It reads the videos from R2 and doesn't need Blink. Clips that a person named on `/review` are skipped, even with `--all`. The 17 clips of 22 December 2026 took about 30 seconds.
 
-`evaluate.py` also reports how often the main species is right, for clips with a Dutch name in the `species` column of `labels.csv`. On 26 December 2026 that was 16 of 17.
+`evaluate.py` also reports how often the main species is right, for clips with a Dutch name in the `species` column of `labels.csv`. On 26 December 2026 that was 17 of 18.
 
 ## Licences
 
